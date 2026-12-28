@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Tuesday Clark: idea to App Store</title>
+<link rel="canonical" href="https://tuesdayclark.com/">
+<meta property="og:type" content="website"><meta property="og:url" content="https://tuesdayclark.com/"><meta property="og:title" content="I built a factory that takes apps from idea to App Store"><meta property="og:description" content="A case study by Tuesday Clark, product designer."><meta property="og:image" content="https://tuesdayclark.com/og.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23c8f25a'/%3E%3Cpath d='M16 5v22' stroke='%23121311' stroke-width='3'/%3E%3Crect x='8' y='9' width='16' height='8' rx='2' fill='%23121311'/%3E%3C/svg%3E">
+<meta name="description" content="Tuesday Clark, product designer: how I built a factory that directs teams of AI agents to design, build and ship five apps.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111210);--ink:light-dark(#121311,#f3f4ef);--dim:light-dark(#565a52,#a9ada3);--line:light-dark(#d9dcd3,#34372f);--soft:light-dark(#f1f3ec,#1c1e1a);--lime:#c8f25a;--desk:#1b1d1a;--red:light-dark(#b3261e,#ff8a7d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+img{display:block;max-width:100%;height:auto}
+section,header,footer{padding:clamp(40px,6vw,88px) max(16px,calc((100vw - 1200px)/2),5vw)}
+h1{font-weight:800;font-size:clamp(34px,5vw,52px);line-height:1.05;letter-spacing:-.02em;margin:0;max-width:19ch;text-wrap:balance}
+h2{font-weight:800;font-size:clamp(28px,3.6vw,42px);line-height:1.08;letter-spacing:-.015em;margin:0 0 16px;max-width:24ch;text-wrap:balance}
+h3{font-size:20px;line-height:1.25;margin:0 0 6px}
+p{margin:0 0 14px;max-width:66ch}p:last-child{margin-bottom:0}
+a{color:inherit;text-underline-offset:3px}a:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+figure{margin:0}figcaption,.dim{color:var(--dim);font-size:15px;line-height:1.45}figcaption{margin-top:10px}
+.shot{border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px 40px;align-items:start}
+.lime{background:var(--lime);color:#121311}
+
+header .top{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px 48px;align-items:end;margin-bottom:32px}
+header p{font-size:18px}
+.desk{background:var(--desk);color:#f3f4ef;border-radius:20px;padding:18px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) minmax(0,1.05fr);gap:12px}
+.ch{background:#272a25;border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:10px}
+.ch img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:7px}
+.ch b{display:block;font-size:17px;line-height:1.2}.ch small{display:block;font-size:14px;line-height:1.35;color:#c3c7bc}
+.fad{position:relative;height:150px;margin-top:auto}
+.fad i{position:absolute;left:0;right:0;top:calc(12% + var(--n)*38%);font:500 13px/1 "Schibsted Grotesk",sans-serif;color:#9ca194;display:flex;align-items:center;transform:translateY(-50%);padding-left:42px}
+.fad i.on{color:#fff;font-weight:700}
+.fad:before{content:"";position:absolute;left:16px;top:4%;bottom:4%;width:4px;border-radius:2px;background:#0c0d0b}
+.fad:after{content:"";position:absolute;left:2px;top:calc(12% + var(--l)*38%);width:32px;height:18px;border-radius:4px;transform:translateY(-50%);background:linear-gradient(#f3f4ef 44%,#121311 44% 56%,#f3f4ef 56%)}
+.master{background:var(--lime);color:#121311;border-radius:12px;padding:14px;display:flex;flex-direction:column;justify-content:space-between;gap:14px}
+.master b{font-size:20px;line-height:1.15}.master ul{list-style:none;margin:0;padding:0;font-size:15px;line-height:1.35}.master li{padding:8px 0;border-top:1px solid #12131140}
+.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;margin-top:32px}
+.nums b{display:block;font-size:clamp(36px,5vw,60px);line-height:1;font-weight:800;letter-spacing:-.03em;margin-bottom:6px}.nums span{font-size:16px;line-height:1.35;display:block}
+
+.apps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:40px 28px;margin-top:32px}
+.apps figure{grid-column:span 2}.apps .big{grid-column:span 3}
+.apps .shot{aspect-ratio:4/3;background:#1e1e1e}.apps .big .shot{aspect-ratio:8/5}.apps img{width:100%;height:100%;object-fit:cover}
+.apps h3{margin-top:14px}.apps p{font-size:16px;margin-bottom:4px}
+.pair{display:flex;gap:14px;justify-content:center;padding:18px 18px 0;background:#30332d!important}.pair img{width:auto;height:auto;max-width:46%;border-radius:14px 14px 0 0;align-self:start}
+
+.flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:32px}
+.flow>div{border-radius:14px;padding:16px;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.4}
+.flow .me{background:var(--lime);color:#121311}.flow h3{font-size:18px}
+.flow span{display:block;border-top:1px solid var(--line);padding:6px 0}
+.soft{background:var(--soft)}
+.back{border:3px solid var(--ink);border-top:0;border-radius:0 0 16px 16px;margin:12px 9% 0;padding:14px;text-align:center;font-size:16px}
+
+.line{display:grid;grid-template-columns:1.2fr 1.5fr repeat(4,1fr);gap:0;margin-top:36px;font-size:15px;line-height:1.4}
+.line div{border-top:6px solid var(--ink);padding:14px 12px 0 0;position:relative}.line div:before{content:"";position:absolute;left:0;top:-13px;width:14px;height:20px;border-radius:4px;background:var(--ink)}
+.line b{display:block;font-size:19px;line-height:1.25}.line .f{background:var(--lime);color:#121311;padding:14px 14px 16px;border-radius:0 0 12px 12px;margin-right:14px}.line .f b{font-size:26px}
+.box{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:28px;background:#1b1d1a;border-radius:20px;padding:16px;color:#f3f4ef}
+.box>div{background:#272a25;border-radius:12px;padding:16px}.box .cmd{grid-column:1/-1;background:var(--lime);color:#121311}.box code{font:700 22px/1.2 ui-monospace,Menlo,Consolas,monospace}
+.box h3{font-size:18px}.box span{display:block;border-top:1px solid #454940;padding:8px 0;font-size:15px;line-height:1.35;color:#d9dcd3}
+.steps{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.5fr);gap:32px;margin-top:32px;align-items:start}.steps .shot{border-radius:26px}.steps .shot img{width:100%;aspect-ratio:640/1300;object-fit:cover;object-position:bottom}
+.steps ol{list-style:none;margin:0;padding:0}.steps li{border-top:1px solid var(--line);padding:14px 0;font-size:16px;line-height:1.4}.steps li b{display:block;font-size:19px}.steps .on{background:var(--lime);color:#121311;border-radius:12px;padding:14px 16px;border:0}
+.morn{display:grid;grid-template-columns:.7fr 1.2fr 1.5fr 1.2fr .7fr;gap:12px;margin-top:32px}.morn figure{background:var(--bg);border-radius:14px;padding:16px;display:flex;flex-direction:column}.morn b{font-size:30px;line-height:1.1;font-weight:800;margin-bottom:6px}.morn p{font-size:16px;line-height:1.4}.morn img{border-radius:8px;width:100%}.morn figure>img,.tri{margin-top:auto}.morn .end{background:var(--lime);color:#121311}
+.tri{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.tri img:first-child{grid-column:1/-1}
+.dark{background:#111210;color:#f3f4ef}.dark figcaption,.dark .dim{color:#b1b5aa}.dark .shot{border-color:#34372f}
+.time{position:relative;margin:36px 0 40px;display:grid;gap:0}
+.time div{display:grid;grid-template-columns:120px minmax(0,1fr);gap:18px;padding:14px 0;border-top:1px solid #34372f}
+.time b{white-space:nowrap;font-size:20px;color:var(--lime);line-height:1.3}.time p{max-width:70ch}
+.ruler{height:52px;position:relative;margin:36px 8px 0}.ruler:before{content:"";position:absolute;inset:14px 0 auto;height:6px;border-radius:3px;background:var(--lime)}
+.ruler i{position:absolute;left:calc(var(--m)/16*100%);top:4px;width:12px;height:26px;border-radius:4px;background:#f3f4ef;transform:translateX(-50%)}
+.ruler em{position:absolute;top:36px;font-style:normal;font-size:14px;color:#b1b5aa;transform:translateX(-50%);left:calc(var(--m)/16*100%);white-space:nowrap}
+.ruler em:last-child{transform:translateX(-100%)}.ruler em.a{transform:none}
+.art{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.4fr);gap:24px;align-items:start}
+
+.call{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);gap:24px 48px;padding:36px 0;border-top:1px solid var(--line);align-items:start}
+.call q{display:block;font-weight:700;font-size:22px;line-height:1.25;margin:0 0 12px}
+.imgs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}.imgs.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.tag{font-weight:700;color:var(--ink)}.no{color:var(--red)}
+.phone{border-radius:24px;max-width:230px}
+table{border-collapse:collapse;width:100%;margin-top:24px;font-size:16px;line-height:1.45}
+th,td{text-align:left;vertical-align:top;padding:14px 24px 14px 0;border-top:1px solid var(--line);width:33%}thead th{border:0;color:var(--dim);font-weight:500}tbody th{font-weight:700}
+.who{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px;margin-top:28px}.who ul{margin:0;padding-left:18px}.who li{margin-bottom:8px;font-size:16px;line-height:1.45}
+.rel{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:28px 0}.rel div{border-top:8px solid #121311;padding-top:12px;font-size:16px;line-height:1.35}.rel b{display:block;font-size:26px;line-height:1.1;margin-bottom:4px}.rel .t{border-top-style:dashed}
+@media(max-width:900px){
+ header .top{grid-template-columns:1fr}
+ .desk{grid-template-columns:1fr;padding:12px;gap:8px}
+ .ch{display:grid;grid-template-columns:76px minmax(0,1fr);column-gap:14px;row-gap:6px}.ch img{grid-row:span 2}
+ .fad{height:44px;margin:0}.fad:before{left:0;right:0;top:12px;bottom:auto;width:auto;height:4px}
+ .fad:after{left:calc(84% - var(--l)*34%);top:14px;width:18px;height:26px;transform:translate(-50%,-50%);background:linear-gradient(90deg,#f3f4ef 42%,#121311 42% 58%,#f3f4ef 58%)}
+ .fad i{left:calc(84% - var(--n)*34%);right:auto;top:auto;bottom:0;transform:translateX(-50%);padding:0;white-space:nowrap}
+ .nums{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .apps figure,.apps .big{grid-column:span 6}
+ .line{grid-template-columns:1fr}.line div{border-top:0;border-left:6px solid var(--ink);padding:8px 0 14px 22px}.line div:before{left:-10px;top:12px;width:20px;height:12px}.line .f{border-radius:0 12px 12px 0;padding:14px 22px;margin:0}
+ .box{grid-template-columns:repeat(2,minmax(0,1fr))}.steps{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.steps ol{grid-column:1/-1}.morn{grid-template-columns:1fr}.morn figure>img,.tri{margin-top:6px}
+ .flow{grid-template-columns:1fr}.back{margin-inline:0}
+ .call,.who{grid-template-columns:1fr}
+}
+@media(max-width:600px){
+ .time div{grid-template-columns:1fr;gap:2px}.art{grid-template-columns:1fr}.art .p{max-width:240px}
+ .box{grid-template-columns:1fr}.box code{font-size:19px}
+ .imgs.three{grid-template-columns:1fr}.rel{grid-template-columns:1fr}
+ table,tbody,tr,td,tbody th{display:block;width:auto}thead{display:none}tr{border-top:1px solid var(--line);padding:14px 0}td,tbody th{border:0;padding:3px 0}td:before{content:attr(data-l) ": ";color:var(--dim)}
+}
+</style></head><body>
+
+<header class="lime">
+ <div class="top">
+  <h1>I built a factory that takes apps from idea to App Store</h1>
+  <div><p>I'm Tuesday Clark, a product designer. The factory is a playbook that sets up a team of AI agents around each app. I learned it on Trainwreck, then used it on four more. I set the direction, approve the designs and decide what ships.</p></div>
+ </div>
+ <div class="desk" id="desk"></div>
+ <div class="nums">
+  <div><b>28 days</b><span>for Trainwreck, from first commit to the App Store, before the factory existed</span></div>
+  <div><b>74 min</b><span>for Mori, from factory setup to a first test build, with one design rejected on the way</span></div>
+  <div><b>20</b><span>rules in the playbook, nearly all of them learned from a real mistake</span></div>
+  <div><b>2</b><span>apps on the App Store so far, Willow and Trainwreck</span></div>
+ </div>
+</header>
+
+<section>
+ <div class="two">
+  <h2>AI agents were fast. Keeping them pointed the right way was the design problem.</h2>
+  <div><p>Agents write code quickly. They also lose track of decisions, repeat mistakes and reword feedback until it means something else. Once, my note that something should drift slightly faster reached the website agent as "drifts behind".</p>
+  <p>On Trainwreck I worked out who should do what, where the truth is kept and what has to be checked. Then I turned that into the factory, so the next app wouldn't have to learn it again.</p></div>
+ </div>
+ <div class="line" role="list" aria-label="How the factory started and where it has been used">
+  <div role="listitem"><b>Trainwreck</b>November 12<br>Taught me the rules</div>
+  <div role="listitem" class="f"><b>The factory</b>December 9<br>Rules, roles and checks</div>
+  <div role="listitem"><b>Willow</b>December 10</div><div role="listitem"><b>Siffter</b>December 18</div><div role="listitem"><b>Mori</b>December 22</div><div role="listitem"><b>DeckCapture</b>December 27</div>
+ </div>
+</section>
+
+<section class="soft">
+ <h2>What's inside the factory</h2>
+ <p>One command adds about twenty files to a project. After that, the app has a team, a memory and guardrails.</p>
+ <div class="box">
+  <div class="cmd"><code>factory-init Mori</code></div>
+  <div><h3>Five roles</h3><span>Manager</span><span>Builder</span><span>App designer</span><span>Web designer</span><span>Marketing</span></div>
+  <div><h3>A shared memory</h3><span>Status board, with my open decisions</span><span>Project facts and the words users see</span><span>Decision log</span><span>Kickoff briefs</span></div>
+  <div><h3>Checks that block</h3><span>Unsafe git commands</span><span>View changes with no screenshot</span><span>Uploads with wrong settings</span><span>Stale website files</span></div>
+  <div><h3>Lessons</h3><span>Twenty rules, with the mistake behind nearly every one</span><span>Trainwreck taught 17 of them</span></div>
+ </div>
+ <h3 style="margin-top:44px">How a piece of work moves through it</h3>
+ <div class="flow">
+  <div class="me"><h3>I set direction</h3>What to make, what it should feel like, what's wrong with it.</div>
+  <div><h3>A manager briefs</h3>One AI manager per app. Each brief opens with my exact words, in quotes.</div>
+  <div><h3>Specialists work</h3><span>App designer</span><span>Builder</span><span>Web designer</span><span>Marketing</span></div>
+  <div><h3>Checks run</h3>Tests and scripts block mistakes we've made before. The manager verifies each report.</div>
+  <div class="me"><h3>I decide</h3>I look at the design or try the build. Only I approve a release.</div>
+ </div>
+ <div class="back">Each mistake becomes a written rule in the playbook, so the next app starts with it.</div>
+</section>
+
+<section>
+ <h2>Trainwreck: 28 days from first commit to App Store, learning as I went</h2>
+ <p>The idea was "a set of turntables in my pocket", for learning to match beats by ear.</p>
+ <div class="steps">
+  <figure><div class="shot"><img src="img/trainwreck-early-decks.webp" alt="Early Trainwreck screen with glowing buttons and separate meters"></div><figcaption><span class="tag">November 12 and 13.</span> A written brief and a web prototype become a running app. One deck played on my phone the first day.</figcaption></figure>
+  <figure><div class="shot"><img src="img/trainwreck-decks.webp" alt="Current Trainwreck screen, simpler and with shared center meters"></div><figcaption><span class="tag">Today.</span> The glow is gone, the meters sit together in the middle, and the controls have room.</figcaption></figure>
+  <ol>
+   <li><b>November 10</b>First decisions written down</li>
+   <li><b>November 12</b>Brief, prototype and first build</li>
+   <li><b>November 16</b>Website on its own domain. A shared board and a manager keep the agents in step</li>
+   <li><b>December 1</b>First TestFlight build</li>
+   <li><b>December 9</b>Submitted. Apple asks for more information</li>
+   <li class="on"><b>December 10</b>On the App Store</li>
+  </ol>
+ </div>
+</section>
+
+<section class="soft">
+ <h2>Mori: from setup to a first test build in 74 minutes, with the factory</h2>
+ <p>Mori is a skull that artists turn and light while they study. I'd made an earlier version, so the idea was clear. On December 22 the factory gave it a team, and I spent my time on the design.</p>
+ <div class="morn">
+  <figure><b>11:32</b><p>Factory setup. The team, board and checks are in place.</p></figure>
+  <figure><b>11:42</b><p>First designs arrive. A side panel squeezes the skull, so <span class="no">I reject them.</span></p><img src="img/mori-first-set-not-approved.webp" alt="Sheet of first mockups with a side panel"></figure>
+  <figure><b>12:13</b><p>Three new directions: Orbit, Dock and Ruler.</p><div class="tri"><img src="img/mori-direction-orbit.webp" alt="Orbit: controls curve around the skull"><img src="img/mori-direction-dock.webp" alt="Dock: controls in one bar"><img src="img/mori-direction-ruler.webp" alt="Ruler: a dial below the skull"></div></figure>
+  <figure><b>12:28</b><p>I approve a mix: the dock from one, the light you drag from another.</p><img src="img/mori-approved-ipad.webp" alt="Approved design with a dock and a draggable light"></figure>
+  <figure class="end"><b>12:46</b><p>The first build is uploaded for testing.</p></figure>
+ </div>
+ <div class="two" style="margin-top:32px"><p>It wasn't flawless. The builder had started on the app's foundation two minutes after those first mockups, before I'd approved anything. The next day I made it a rule: "I want to see designs before I approve builds."</p><p>These two timelines aren't a race. Trainwreck was a new product that went all the way to the store, and Mori is still in testing. What changed is how much was ready on day one.</p></div>
+</section>
+
+<section>
+ <h2>Five products, each with its own look and its own user</h2>
+ <p>Every image is the real product, its live website or a labeled mockup.</p>
+ <div class="apps">
+  <figure class="big"><div class="shot"><img src="img/willow-website.webp" alt="Willow home page: Paint in shapes, with a vase of flowers and missing blooms to paint in"></div><h3>Willow</h3><p>Lasso painting for iPad. The home page is a painting you finish with the app's own tool.</p><p class="dim">On the App Store. Version 1.3 in testing. <a href="https://willow.art">willow.art</a></p></figure>
+  <figure class="big"><div class="shot"><img src="img/trainwreck-website.webp" alt="Trainwreck home page: No sync. No BPMs. Just your ears."></div><h3>Trainwreck</h3><p>Two decks on an iPhone, for learning to beatmatch by ear.</p><p class="dim">On the App Store. Version 1.6 in testing. <a href="https://trainwreckapp.com">trainwreckapp.com</a></p></figure>
+  <figure><div class="shot"><img src="img/mori-two-skulls.webp" alt="Mori on iPad: a lit skull with a small dock of controls"></div><h3>Mori</h3><p>A skull that artists can turn and light while they study.</p><p class="dim">In private testing. Approved mockup shown.</p></figure>
+  <figure><div class="shot pair"><img src="img/deckcapture-redesign-playback.webp" alt="DeckCapture playback screen"><img src="img/deckcapture-redesign-library.webp" alt="DeckCapture list of recordings"></div><h3>DeckCapture</h3><p>Records DJ sets from a mixer over USB.</p><p class="dim">Working app, now being redesigned. Mockups shown.</p></figure>
+  <figure><div class="shot"><img style="object-fit:contain" src="img/siffter-window.webp" alt="Siffter window with a track card between Reject and Keep buttons"></div><h3>Siffter</h3><p>Sorts a music library one keep or reject at a time.</p><p class="dim">Built for Mac, not on the store yet. <a href="https://siffter.app">siffter.app</a></p></figure>
+ </div>
+</section>
+
+<section class="dark">
+ <h2>One change, followed for sixteen minutes</h2>
+ <p>On December 27, 2026, I rewrote Trainwreck's tagline. It appears on the website, a printed postcard, the App Store page and the app's opening screen, which are four different jobs.</p>
+ <div class="ruler" aria-hidden="true"><i style="--m:0"></i><i style="--m:2"></i><i style="--m:5"></i><i style="--m:16"></i><em class="a" style="--m:0">Start</em><em style="--m:5">Site live</em><em style="--m:16">Test build ready</em></div>
+ <div class="time">
+  <div><b>Start</b><p>I send the new lines. The manager points out that I'd dropped "No waveforms." two weeks earlier, because one screen does show a waveform.</p></div>
+  <div><b>1 minute</b><p>Three specialists have the brief with my exact words. The postcard comes back ready to print.</p></div>
+  <div><b>2 minutes</b><p>I see it in place and cut it to three lines: "No sync. No BPMs. Just your ears."</p></div>
+  <div><b>5 minutes</b><p>The website and its share image are live. A four-line version had crossed with my correction, so some work was done twice.</p></div>
+  <div><b>16 minutes</b><p>The app's opening screen is updated, tested and on TestFlight as version 1.6.</p></div>
+ </div>
+ <div class="art">
+  <figure class="p"><div class="shot"><img src="img/trainwreck-postcard-front.webp" alt="Trainwreck postcard with the three-line tagline"></div><figcaption>The final postcard</figcaption></figure>
+  <figure><div class="shot"><img src="img/trainwreck-website.webp" alt="Trainwreck website with the same three-line tagline"></div><figcaption>The live site, captured the next day</figcaption></figure>
+ </div>
+</section>
+
+<section>
+ <h2>Speed only helps if someone says no</h2>
+ <p>Agents hand me more options than any app needs. My job is to choose, cut and send things back.</p>
+ <div style="height:20px"></div>
+ <div class="call">
+  <div><q>The natural is made up. Let's remove that one from the app</q><p>Mori's dock had a third, yellowish skull that wasn't a real scan. AI had invented the coloring. Artists use Mori as reference, so I cut it, and Mori now has two skulls.</p></div>
+  <div class="imgs"><figure><div class="shot"><img src="img/mori-dock-before.webp" alt="Dock with three skulls"></div><figcaption><span class="tag no">Before.</span> Three skulls, one invented</figcaption></figure><figure><div class="shot"><img src="img/mori-dock-after.webp" alt="Dock with two skulls, labeled Male and Female"></div><figcaption><span class="tag">After.</span> Two real scans, now with names</figcaption></figure></div>
+ </div>
+ <div class="call">
+  <div><q>Follow Photoshop conventions</q><p>Willow's shortcuts could have been anything. I asked for a comparison of Willow, Photoshop and Figma, and we added the four that painters would already have in their hands. Checking them exposed a zoom bug in the live app.</p></div>
+  <figure><div class="shot"><img src="img/willow-store-04-move.webp" alt="Willow on iPad with a pear selected and its toolbar"></div><figcaption>An App Store image for Willow</figcaption></figure>
+ </div>
+ <div class="call">
+  <div><h3>Three headlines, one honest line</h3><p>These were options for Trainwreck's App Store art. The first was the clearest about the idea, but "No waveforms" stopped being true when we added a cue editor that shows one. The line I ended up with is shorter and accurate.</p></div>
+  <div class="imgs three"><figure><div class="shot"><img src="img/line-1.webp" alt="No sync. No waveforms. Mix with just your ears."></div></figure><figure><div class="shot"><img src="img/line-2.webp" alt="Two turntables in your pocket."></div></figure><figure><div class="shot"><img src="img/line-3.webp" alt="Mix by ear."></div><figcaption>Options from December 8</figcaption></figure></div>
+ </div>
+ <div class="call">
+  <div><h3>DeckCapture: from working to designed</h3><p>The app already records. The redesign gives the waveform the space, moves the levels underneath and names the buttons.</p></div>
+  <div class="imgs"><figure><div class="shot phone"><img src="img/deckcapture-before-recording.webp" alt="DeckCapture recording screen before the redesign"></div><figcaption><span class="tag">Before.</span> The working app, recording</figcaption></figure><figure><div class="shot phone"><img src="img/deckcapture-redesign-playback.webp" alt="DeckCapture playback mockup"></div><figcaption><span class="tag">Redesign.</span> Playback mockup, not built yet</figcaption></figure></div>
+ </div>
+</section>
+
+<section class="soft">
+ <h2>What I traded away</h2>
+ <table><thead><tr><th>I chose</th><th>Instead of</th><th>What it costs</th></tr></thead><tbody>
+ <tr><th>One manager per app</th><td data-l="Instead of">Talking to every specialist myself</td><td data-l="Cost">An extra relay, and messages sometimes cross</td></tr>
+ <tr><th>A picture before any build</th><td data-l="Instead of">Letting agents build first and fixing it later</td><td data-l="Cost">A pause for my approval at each visible change</td></tr>
+ <tr><th>Scripts that block known mistakes</th><td data-l="Instead of">Asking agents to remember the rules</td><td data-l="Cost">Upkeep. The checks have gaps too, and I had them audited</td></tr>
+ <tr><th>Real screens and clean type in marketing</th><td data-l="Instead of">Generated imagery</td><td data-l="Cost">Less spectacle, and new captures when the app changes</td></tr>
+ </tbody></table>
+</section>
+
+<section>
+ <h2>What went wrong, and the rule it left behind</h2>
+ <table><thead><tr><th>What happened</th><th>Why</th><th>What changed</th></tr></thead><tbody>
+ <tr><th>Apple sent back Willow's first submission</th><td data-l="Why">The same reason it had held up Trainwreck</td><td data-l="Now">I had a release guide written for every app, not notes kept in one</td></tr>
+ <tr><th>Mori's release is on hold</th><td data-l="Why">We checked the skull scans' license after five builds and a live website</td><td data-l="Now">Licenses come first. I'm looking for scans we can use</td></tr>
+ <tr><th>My feedback got reversed on the way</th><td data-l="Why">A brief paraphrased me</td><td data-l="Now">Every brief starts with my exact words</td></tr>
+ <tr><th>An agent sent me setup work it could do itself</th><td data-l="Why">It mistook a revoked signing certificate for a missing login</td><td data-l="Now">Agents check how the other apps solved it before asking me</td></tr>
+ <tr><th>Generated headphone art for Trainwreck</th><td data-l="Why">It looked like AI slop, and I said so</td><td data-l="Now">No generated imagery in marketing</td></tr>
+ </tbody></table>
+</section>
+
+<section class="soft">
+ <h2>Who did what</h2>
+ <p>Apart from me, everyone on these teams is an AI agent.</p>
+ <div class="who">
+  <div><h3>AI made</h3><ul><li>The code and the automated tests</li><li>Mockups and options, from my direction</li><li>Drafts of website, store and marketing copy</li><li>Builds, uploads and release paperwork</li></ul></div>
+  <div><h3>I decided</h3><ul><li>What each app is, who it's for and what it costs</li><li>Which direction to take, and what to combine</li><li>Final wording, down to "canvas" instead of "drawing"</li><li>When something is ready to ship, after trying it</li></ul></div>
+  <div><h3>I rejected or fixed</h3><ul><li>Mori's first design and its invented skull</li><li>Generated marketing art</li><li>A tagline that was no longer true</li><li>A skull-turning bug, which I caught on video</li></ul></div>
+ </div>
+</section>
+
+<section class="lime">
+ <h2>Willow: nine days from factory setup to the App Store, then two updates in a week</h2>
+ <div class="rel">
+  <div><b>Dec 10</b>The AI team starts on an existing build</div><div><b>Dec 19</b>1.0 on the App Store, after Apple sent it back once</div><div><b>Dec 21</b>1.1 released</div><div><b>Dec 25</b>1.2 released</div><div class="t"><b>Dec 27</b>1.3 in testing, and I approve the Mac version</div>
+ </div>
+ <div class="two"><p>Willow already had a working build when its team arrived. The factory gave it the last stretch: store screenshots, a website, testing, submission and the updates that followed.</p><p>Trainwreck kept moving over the same weeks. Its version 1.4 is on the store and 1.6 is in testing.</p></div>
+</section>
+
+<section>
+ <div class="two">
+  <h2>What I'd do differently</h2>
+  <div><p>I'd start the factory with the first app. Two apps were held up by Apple for the same reason, because the first lesson lived in one app's notes.</p><p>I'd ask "are we allowed to ship this?" on day one. Mori looked finished before anyone read the license.</p><p>And I'd look sooner. The best corrections came from holding the app in my hands, not from reading a report about it.</p></div>
+ </div>
+</section>
+
+<script>{
+const L=['App Store','TestFlight','Built'];
+const A=[['willow','Willow','Painting for iPad',0],['trainwreck','Trainwreck','DJ practice for iPhone',0],['mori','Mori','Skull reference for artists',1],['deckcapture','DeckCapture','Records DJ sets',2],['siffter','Siffter','Sorts music on the Mac',2]];
+document.getElementById('desk').innerHTML=A.map(([f,n,d,l])=>`<div class="ch"><img src="img/ch-${f}.webp" alt=""><div><b>${n}</b><small>${d}</small></div><div class="fad" style="--l:${l}" role="img" aria-label="Stage: ${L[l]}">${L.map((t,i)=>`<i class="${i===l?'on':''}" style="--n:${i}">${t}</i>`).join('')}</div></div>`).join('')+'<div class="master"><b>Me, on the master</b><ul><li>I set the direction</li><li>I approve every design</li><li>I try the build</li><li>I decide what ships</li></ul></div>';
+}</script>
+</body></html>
