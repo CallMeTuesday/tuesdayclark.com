@@ -110,7 +110,7 @@ figcaption{margin-top:10px;font-size:15px;line-height:1.4;color:#d6d6db}figcapti
 /* across the apps */
 .work .lead{margin-top:16px;font-size:19px;max-width:56ch}
 .lane{display:grid;grid-template-columns:200px 1fr;gap:clamp(20px,3vw,44px);padding:clamp(22px,2.4vw,34px) 0;border-top:1px solid var(--line);align-items:center}.lanes{margin-top:clamp(32px,4vw,52px)}
-.lane h3+p{margin-top:6px;font-size:16px;line-height:1.4;color:var(--mute)}
+.lane[hidden]{display:none}.lane h3+p{margin-top:6px;font-size:16px;line-height:1.4;color:var(--mute)}
 .strip{display:flex;gap:clamp(8px,1vw,14px)}.strip>*{flex:var(--w) 1 0}.strip:not(.pickapp)>*{transition:opacity .25s}.strip img{width:100%;border-radius:clamp(8px,.9vw,14px);box-shadow:0 0 0 1px #0a0a0c1f}
 .pickapp button{display:block;width:100%;font:600 15px/1.2 var(--display);text-align:center}/* the ring stays inside the icon's own box and isn't animated: Safari leaves pieces behind otherwise */
 .pickapp{--ring:4px;margin-inline:calc(1px - var(--ring)*2);gap:0}.pickapp button{-webkit-tap-highlight-color:transparent}.pickapp .ic{display:block;padding:calc(var(--ring) - 1px);border:var(--ring) solid transparent;border-radius:27%;margin-bottom:6px}.pickapp img{border-radius:23%}.pickapp [aria-pressed=true] .ic{border-color:var(--ink)}
@@ -273,6 +273,6 @@ $('#map').innerHTML=[['t','Tokens','One file of facts','Name, price, approved wo
 // Across the apps: pick one and follow it down the rows
 const said={trainwreck:'Trainwreck is on the App Store.',willow:'Willow is on the App Store.',mori:'Mori is in private testing.',deckcapture:'DeckCapture is in private testing.',siffter:'Siffter isn\'t on the store yet.'};
 const lanes=$('#lanes'),picks=[...lanes.querySelectorAll('[data-pick]')];
-picks.forEach(b=>b.onclick=()=>{const on=b.getAttribute('aria-pressed')!=='true';picks.forEach(x=>x.setAttribute('aria-pressed',on&&x===b));lanes.classList.toggle('on',on);$('#stat').textContent=on?said[b.dataset.pick]:'Pick an app to follow it down.';lanes.querySelectorAll('[data-app]').forEach(i=>i.classList.toggle('hit',on&&i.dataset.app===b.dataset.pick));lanes.querySelectorAll('.strip:not(.pickapp)').forEach(s=>{const f=on&&s.querySelector('.hit');s.scrollTo({left:f?f.offsetLeft-s.firstElementChild.offsetLeft:0,behavior:still?'auto':'smooth'})})});
+picks.forEach(b=>b.onclick=()=>{const on=b.getAttribute('aria-pressed')!=='true';picks.forEach(x=>x.setAttribute('aria-pressed',on&&x===b));lanes.classList.toggle('on',on);$('#stat').textContent=on?said[b.dataset.pick]:'Pick an app to follow it down.';lanes.querySelectorAll('[data-app]').forEach(i=>i.classList.toggle('hit',on&&i.dataset.app===b.dataset.pick));lanes.querySelectorAll('.strip:not(.pickapp)').forEach(s=>{const f=on&&s.querySelector('.hit');s.closest('.lane').hidden=on&&!f;s.scrollTo({left:f?f.offsetLeft-s.firstElementChild.offsetLeft:0,behavior:still?'auto':'smooth'})})});
 }</script>
 </body></html>
