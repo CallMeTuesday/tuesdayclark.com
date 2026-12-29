@@ -38,8 +38,9 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 /* fader */
 .slot{position:relative;width:min(46%,130px);height:calc(100% - 44px);border-radius:18px;background:#1a1a1e;touch-action:none;cursor:grab}
 .pair{display:flex;gap:14px;justify-content:center;width:100%;height:100%;padding:22px 16px;align-items:stretch}.pair .slot{height:auto}
-.slot::before{content:"";position:absolute;left:50%;top:16px;bottom:16px;width:6px;margin-left:-3px;border-radius:3px;background:#000}
-.slot::after{content:"";position:absolute;inset:16px 14px;background:repeating-linear-gradient(#4a4a52 0 1px,transparent 1px 6.25%);-webkit-mask:linear-gradient(90deg,#000 14%,transparent 14% 86%,#000 86%);mask:linear-gradient(90deg,#000 14%,transparent 14% 86%,#000 86%)}
+.slot::before{content:"";position:absolute;left:50%;top:14px;bottom:14px;width:6px;margin-left:-3px;border-radius:3px;background:#000}
+/* as in the app: 17 ticks, the first and last 22px from the ends, where the cap centers at -8 and +8 */
+.slot::after{content:"";position:absolute;inset:21.5px 14px;background:repeating-linear-gradient(#4a4a52 0 1px,transparent 1px calc((100% - 1px)/16));-webkit-mask:linear-gradient(90deg,#000 14%,transparent 14% 86%,#000 86%);mask:linear-gradient(90deg,#000 14%,transparent 14% 86%,#000 86%)}
 .trav{position:absolute;left:50%;width:6px;margin-left:-3px;border-radius:3px;z-index:1}
 .cap{position:absolute;left:14%;right:14%;height:38px;margin-top:-19px;border-radius:7px;background:#f2f2f5;z-index:2}.cap::after{content:"";position:absolute;left:0;right:0;top:18px;height:2px;background:#0a0a0c}
 /* willow */
@@ -183,8 +184,8 @@ const drag=(el,fn)=>{el.addEventListener('pointerdown',e=>{el.setPointerCapture(
 const pct=[-2.5,3];
 $('#pair').innerHTML=['#4cc2ff','#ff9f45'].map((c,i)=>`<div class="slot" role="slider" tabindex="0" aria-label="Deck ${i+1} speed" aria-valuemin="-8" aria-valuemax="8"><div class="trav" style="background:${c}"></div><div class="cap"></div></div>`).join('');
 const slots=[...document.querySelectorAll('.slot')];
-const faders=()=>{slots.forEach((s,i)=>{const p=pct[i],y=50+p/8*41;s.querySelector('.cap').style.top=y+'%';const t=s.querySelector('.trav');t.style.top=Math.min(50,y)+'%';t.style.height=Math.abs(y-50)+'%';s.setAttribute('aria-valuenow',p.toFixed(1))});const d=Math.abs(pct[0]-pct[1]);$('#beat').textContent=d<.25?'Matched.':d.toFixed(1)+'% apart'};
-slots.forEach((s,i)=>{drag(s,e=>{const r=s.getBoundingClientRect();pct[i]=clamp(((e.clientY-r.top)/r.height-.5)/.41*8,-8,8);faders()});s.addEventListener('keydown',e=>{const k={ArrowUp:-.2,ArrowDown:.2}[e.key];if(k){e.preventDefault();pct[i]=clamp(pct[i]+k,-8,8);faders()}})});faders();
+const faders=()=>{slots.forEach((s,i)=>{const p=pct[i],f=(p+8)/16,at=x=>`calc(22px + (100% - 44px)*${x})`;s.querySelector('.cap').style.top=at(f);const t=s.querySelector('.trav');t.style.top=at(Math.min(.5,f));t.style.height=`calc((100% - 44px)*${Math.abs(f-.5)})`;s.setAttribute('aria-valuenow',p.toFixed(1))});const d=Math.abs(pct[0]-pct[1]);$('#beat').textContent=d<.25?'Matched.':d.toFixed(1)+'% apart'};
+slots.forEach((s,i)=>{drag(s,e=>{const r=s.getBoundingClientRect();pct[i]=clamp((e.clientY-r.top-22)/(r.height-44)*16-8,-8,8);faders()});s.addEventListener('keydown',e=>{const k={ArrowUp:-.2,ArrowDown:.2}[e.key];if(k){e.preventDefault();pct[i]=clamp(pct[i]+k,-8,8);faders()}})});faders();
 
 // Willow: loop a shape and it fills
 const svg=$('#ink'),paints=['#bf432c','#3d1117','#f2dcc0','#24513f'];let paint=paints[0],path,pts;
