@@ -56,6 +56,13 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 .skull{position:absolute;inset:0;touch-action:none;cursor:grab;background:var(--slate)}.skull img{position:absolute;inset:0;width:100%;height:calc(100% - 64px);object-fit:contain}
 .shade{position:absolute;inset:0;mix-blend-mode:multiply}.lamp{position:absolute;width:44px;height:44px;margin:-22px;border-radius:50%;background:radial-gradient(#fff 0 10px,#ffffff45 11px 20px,transparent 21px)}
 
+/* phones: tiles scroll like the rest of the page until you press Try it */
+.try{display:none}
+@media(max-width:640px),(pointer:coarse) and (max-height:500px){
+.try{display:block;position:relative;z-index:3;align-self:flex-start;margin:-6px 0 18px 20px;padding:5px 13px;border-radius:99px;font-size:14px;line-height:1.4;font-weight:600;box-shadow:inset 0 0 0 1.5px currentColor}.try::after{content:"";position:absolute;inset:-9px -8px}
+.t:not(.live) :is(#ink,.slot,.skull,.card){pointer-events:none;touch-action:auto}.t-willow:not(.live) .pots{display:none}
+.live .try{background:var(--ink);color:#fff;box-shadow:none}.t-train.live .try{background:#fff;color:var(--ink)}}
+
 /* problems */
 .app{display:grid;grid-template-columns:1fr 1fr;min-height:min(680px,86vh)}
 .app>div{padding:clamp(44px,6vw,88px) var(--g);display:flex;flex-direction:column;justify-content:center;gap:18px}
@@ -179,6 +186,11 @@ figcaption{margin-top:10px;font-size:15px;line-height:1.4;color:#d6d6db}figcapti
 <script>{
 const $=s=>document.querySelector(s),clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const drag=(el,fn)=>{el.addEventListener('pointerdown',e=>{el.setPointerCapture(e.pointerId);fn(e)});el.addEventListener('pointermove',e=>{if(el.hasPointerCapture(e.pointerId))fn(e)})};
+
+// Phones: one tile at a time takes over dragging, and hands it back when it leaves the screen
+const tries=['willow','train','sift','mori'].map(k=>{const t=$('.t-'+k),b=document.createElement('button');b.className='try';b.textContent='Try it';b.setAttribute('aria-label','Try it: '+t.getAttribute('aria-label'));t.append(b);return[t,b]});
+const live=(t,b,on)=>{t.classList.toggle('live',on);b.textContent=on?'Done':'Try it';b.setAttribute('aria-label',(on?'Done: ':'Try it: ')+t.getAttribute('aria-label'))};
+tries.forEach(([t,b])=>{b.onclick=()=>{const on=!t.classList.contains('live');tries.forEach(([x,y])=>live(x,y,on&&x===t))};new IntersectionObserver(([e])=>{if(e.intersectionRatio<.3)live(t,b,false)},{threshold:.3}).observe(t)});
 
 // Trainwreck: two faders
 const pct=[-2.5,3];
