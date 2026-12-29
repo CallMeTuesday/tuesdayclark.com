@@ -1,3 +1,3 @@
 # Tuesday Clark
 
-Case study: a factory that takes apps from idea to App Store. Live at https://tuesdayclark.com
+Portfolio of a design systems and product designer. Live at https://www.tuesdayclark.com
