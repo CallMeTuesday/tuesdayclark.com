@@ -1,0 +1,335 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The cut menu | Tuesday Clark</title>
+<meta name="description" content="Pick a breakfast, dinner and snack and see how the day adds up, with portions for a cut or a bulk.">
+<link rel="canonical" href="https://www.tuesdayclark.com/cut-menu/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23ff4d3d'/%3E%3Cpath d='M16 5v22' stroke='%230a0a0c' stroke-width='3'/%3E%3Crect x='7' y='9' width='18' height='8' rx='2' fill='%23fff'/%3E%3C/svg%3E">
+<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Instrument+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a restaurant menu card. Courses stack; dishes sit in two columns with dotted leaders running to kcal where a price would be. A switch at the top swaps portion sets; a fixed bar at the bottom adds up the day. */
+:root{
+  --bg:#F2F5F0; --surface:#FFFFFF; --ink:#1B2420; --muted:#5C6A63; --rule:#CFD8D1;
+  --accent:#A3195B; --accent-soft:#F6E3EC; --leaf:#2A6A4C;
+  --bar:#1B2420; --bar-ink:#F2F5F0; --bar-ok:#8FD9B2; --bar-warn:#F0C06A; --bar-bad:#FF9D94;
+  --display:"Bricolage Grotesque","Avenir Next","Segoe UI",sans-serif;
+  --body:"Instrument Sans","Helvetica Neue",Arial,sans-serif;
+  --mono:"DM Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#131915; --surface:#1B231E; --ink:#E7ECE6; --muted:#9BA8A0; --rule:#33403A;
+    --accent:#F27AAE; --accent-soft:#3A1F2C; --leaf:#7FCBA3;
+    --bar:#E7ECE6; --bar-ink:#131915; --bar-ok:#1F6A48; --bar-warn:#8A5200; --bar-bad:#A8221B; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#131915; --surface:#1B231E; --ink:#E7ECE6; --muted:#9BA8A0; --rule:#33403A;
+  --accent:#F27AAE; --accent-soft:#3A1F2C; --leaf:#7FCBA3;
+  --bar:#E7ECE6; --bar-ink:#131915; --bar-ok:#1F6A48; --bar-warn:#8A5200; --bar-bad:#A8221B; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:40px 190px}
+.wrap{max-width:1040px;margin:0 auto;display:flex;flex-direction:column;gap:48px}
+header{display:flex;flex-direction:column;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:24px}
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 24px}
+h1{font-family:var(--display);font-weight:700;font-size:clamp(2.4rem,7vw,4.2rem);line-height:.95;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h1 em{font-style:normal;color:var(--accent)}
+.switch{display:inline-flex;border:2px solid var(--ink);border-radius:99px;padding:3px;gap:3px}
+.switch button{appearance:none;border:0;background:none;color:var(--ink);font:600 .95rem var(--body);padding:7px 20px;border-radius:99px;cursor:pointer}
+.switch button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.switch button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.home{color:var(--muted);font-size:.9rem;width:max-content;padding:6px 0;text-underline-offset:4px}
+.lede{max-width:60ch;margin:0;color:var(--muted)}
+.targets{display:flex;flex-wrap:wrap;gap:8px 22px;font-family:var(--mono);font-size:.8rem;margin:0;padding:0;list-style:none}
+.targets b{font-weight:500;color:var(--ink)} .targets li{color:var(--muted)}
+section{display:flex;flex-direction:column;gap:18px}
+.course-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 16px}
+h2{font-family:var(--display);font-weight:700;font-size:1.9rem;letter-spacing:-.01em;margin:0}
+.aim{font-family:var(--mono);font-size:.78rem;color:var(--muted)}
+.dishes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 40px}
+@media (max-width:720px){.dishes{grid-template-columns:minmax(0,1fr)}}
+.dish{appearance:none;background:none;border:0;border-top:1px solid var(--rule);color:inherit;font:inherit;text-align:left;
+  cursor:pointer;padding:14px 10px 14px 30px;position:relative;display:flex;flex-direction:column;gap:5px;min-width:0;border-radius:0}
+.dish::before{content:"";position:absolute;left:6px;top:21px;width:11px;height:11px;border-radius:50%;border:1.5px solid var(--muted)}
+.dish:hover{background:var(--surface)}
+.dish:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.dish[aria-pressed="true"]{background:var(--accent-soft)}
+.dish[aria-pressed="true"]::before{background:var(--accent);border-color:var(--accent)}
+.line{display:flex;align-items:baseline;gap:8px;min-width:0}
+.name{font-weight:600;font-size:1.02rem;min-width:0}
+.dots{flex:1 1 20px;border-bottom:2px dotted var(--rule);transform:translateY(-4px);min-width:16px}
+.fig{font-family:var(--mono);font-size:.86rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+.macros{font-family:var(--mono);font-size:.78rem;font-variant-numeric:tabular-nums;color:var(--leaf);display:flex;flex-wrap:wrap;gap:2px 14px}
+.what{color:var(--muted);font-size:.9rem;margin:0}
+.tag{font-family:var(--mono);font-size:.68rem;text-transform:uppercase;letter-spacing:.08em;color:var(--accent)}
+.fixed{border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:14px 10px 14px 30px;display:flex;flex-direction:column;gap:5px}
+.notes{border-top:2px solid var(--ink);padding-top:20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px 40px;color:var(--muted);font-size:.9rem}
+.notes p{margin:0} .notes strong{color:var(--ink);font-weight:600}
+.tally{position:fixed;left:0;right:0;bottom:0;background:var(--bar);color:var(--bar-ink);z-index:20;
+  padding:12px max(16px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.tally-in{max-width:1040px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:10px 28px}
+.tots{display:grid;grid-template-columns:repeat(4,auto);gap:4px 28px;flex:1 1 auto;min-width:0}
+.tot{display:flex;flex-direction:column;gap:1px;min-width:0}
+.tot .k{font-family:var(--mono);font-size:.66rem;text-transform:uppercase;letter-spacing:.09em;opacity:.7}
+.tot .v{font-family:var(--display);font-weight:700;font-size:1.45rem;line-height:1.1;font-variant-numeric:tabular-nums}
+.tot .of{font-family:var(--mono);font-size:.68rem;opacity:.7;white-space:nowrap}
+.pill{font-family:var(--mono);font-size:.74rem;padding:3px 9px;border-radius:99px;border:1.5px solid currentColor;white-space:nowrap}
+.tally .ok{color:var(--bar-ok)} .tally .warn{color:var(--bar-warn)} .tally .bad{color:var(--bar-bad)}
+@media (max-width:560px){.tots{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 10px;width:100%}.tot .v{font-size:1.1rem}.tot .of{font-size:.6rem}}
+</style>
+</head><body>
+<div class="wrap">
+  <header>
+    <a class="home" href="/">Tuesday Clark</a>
+    <div class="top">
+      <h1>The <em id="mode-word">cut</em> menu</h1>
+      <div class="switch" role="group" aria-label="Portion size">
+        <button type="button" id="who-cut" data-who="cut" aria-pressed="true">Cut</button>
+        <button type="button" id="who-bulk" data-who="bulk" aria-pressed="false">Bulk</button>
+      </div>
+    </div>
+    <p class="lede" id="lede"></p>
+    <ul class="targets" id="targets"></ul>
+  </header>
+
+  <section>
+    <div class="course-head"><h2>Breakfast</h2><span class="aim" id="aim-breakfast"></span></div>
+    <div class="dishes" id="breakfast"></div>
+  </section>
+
+  <section>
+    <div class="course-head"><h2>Lunch</h2><span class="aim" id="aim-lunch"></span></div>
+    <div class="fixed" id="lunch"></div>
+  </section>
+
+  <section>
+    <div class="course-head"><h2>Dinner</h2><span class="aim" id="aim-dinner"></span></div>
+    <div class="dishes" id="dinner"></div>
+  </section>
+
+  <section>
+    <div class="course-head"><h2>Snacks</h2><span class="aim" id="aim-snack"></span></div>
+    <div class="dishes" id="snack"></div>
+  </section>
+
+  <div class="notes">
+    <p><strong>Weights are cooked.</strong> Calories and macros are standard estimates, good to within about 10%. Weigh the protein and the carb; eyeball the vegetables.</p>
+    <p><strong>Measure the oil.</strong> One tablespoon is about 120 kcal and 14g of fat. Every dish assumes level spoons where oil is listed, and plain balsamic vinegar on salads.</p>
+    <p><strong>Leg days.</strong> Put more carbs around lifting. The pancakes and the yogurt-oat bowl are the highest-carb breakfasts on both sides.</p>
+    <p><strong>One pan, two plates.</strong> Both portion sets are the same recipes. Cook once and split by weight; the bread and extra carb go on the bigger plate.</p>
+  </div>
+</div>
+
+<div class="tally" role="status" aria-live="polite">
+  <div class="tally-in">
+    <div class="tots">
+      <div class="tot"><span class="k">Calories</span><span class="v" id="t-k">0</span><span class="of" id="o-k"></span></div>
+      <div class="tot"><span class="k">Protein</span><span class="v" id="t-p">0</span><span class="of" id="o-p"></span></div>
+      <div class="tot"><span class="k">Carbs</span><span class="v" id="t-c">0</span><span class="of" id="o-c"></span></div>
+      <div class="tot"><span class="k">Fat</span><span class="v" id="t-f">0</span><span class="of" id="o-f"></span></div>
+    </div>
+    <span class="pill" id="kpill"></span>
+  </div>
+</div>
+
+<script>
+/* Each dish: a = cut portion, t = bulk portion, as [kcal, protein, carbs, fat, what's on the plate]. */
+const MENU = {
+  breakfast: [
+    {id:"b1", n:"Yogurt and oat bowl", tag:"The plan's default",
+      a:[395,27,48,11,"170g Greek yogurt or skyr · 40g oats · 100g berries · 1 tbsp peanut butter"],
+      t:[740,49,89,22,"300g Greek yogurt or skyr · 80g oats · 150g berries · 2 tbsp peanut butter"]},
+    {id:"b2", n:"Spinach scramble on toast",
+      a:[400,29,35,15,"2 eggs + 100g egg whites · spinach and tomato · 1 tsp butter · 1 slice whole wheat toast · a small orange"],
+      t:[710,48,68,26,"3 eggs + 150g egg whites · spinach and tomato · 2 tsp butter · 3 slices whole wheat toast · a small orange"]},
+    {id:"b3", n:"Protein overnight oats", tag:"Make ahead",
+      a:[390,32,45,10,"40g oats · 1 scoop whey · 150ml unsweetened almond milk · 1 tbsp chia · 80g berries"],
+      t:[745,56,88,20,"80g oats · 1½ scoops whey · 250ml whole milk · 1 tbsp chia · 100g berries"]},
+    {id:"b4", n:"Savory cottage cheese toast",
+      a:[400,31,43,11,"200g low-fat cottage cheese · 2 slices whole wheat toast · tomato, cucumber, everything seasoning · 1 tsp olive oil"],
+      t:[730,48,69,29,"300g low-fat cottage cheese · 3 slices whole wheat toast · half an avocado · tomato, cucumber, everything seasoning · 2 tsp olive oil"]},
+    {id:"b5", n:"Smoked salmon plate",
+      a:[395,29,35,15,"80g smoked salmon · 2 slices rye · 30g light cream cheese · 1 boiled egg · capers, red onion, cucumber"],
+      t:[715,48,73,24,"120g smoked salmon · a whole bagel · 45g light cream cheese · 2 boiled eggs · capers, red onion, cucumber · a small orange"]},
+    {id:"b6", n:"Breakfast burrito",
+      a:[405,30,40,14,"Whole wheat tortilla · 1 egg + 100g egg whites · 60g black beans · 15g cheese · salsa"],
+      t:[720,52,68,26,"Large whole wheat tortilla · 2 eggs + 150g egg whites · 120g black beans · 30g cheese · salsa"]},
+    {id:"b7", n:"Turkish eggs", tag:"Lowest carb",
+      a:[385,33,26,15,"170g garlicky Greek yogurt · 2 poached eggs · 1 tsp chili butter · dill and tomato · 1 slice toast for dipping"],
+      t:[720,56,62,26,"250g garlicky Greek yogurt · 3 poached eggs · 2 tsp chili butter · dill and tomato · 3 slices toast for dipping"]},
+    {id:"b8", n:"Banana-oat pancakes", tag:"Leg day",
+      a:[405,30,55,8,"1 banana, 30g oats, 1 egg, 60g egg whites and half a scoop of whey, blended and griddled · 50g berries"],
+      t:[750,47,110,16,"2 bananas, 60g oats, 2 eggs and 1 scoop of whey, blended and griddled · 100g berries"]}
+  ],
+  dinner: [
+    {id:"d1", n:"Lemon-paprika chicken thigh", tag:"Your usual, tuned",
+      a:[510,35,45,20,"110g skinless thigh · 150g cumin-roasted carrots in 1 tsp oil · 110g quinoa · spinach salad with tomato, red onion, 1 tsp oil and balsamic"],
+      t:[1060,76,109,34,"220g skinless thigh (about two) · 250g cumin-roasted carrots in 1 tsp oil · 220g quinoa · spinach salad with 1 tsp oil and balsamic · 2 slices whole wheat bread"]},
+    {id:"d2", n:"Miso salmon",
+      a:[510,35,51,18,"120g salmon glazed with 2 tsp miso and 1 tsp honey · 200g broccoli roasted in ½ tsp sesame oil · 100g rice"],
+      t:[1005,62,119,31,"200g salmon glazed with 1 tbsp miso and 2 tsp honey · 300g broccoli roasted in 1 tsp sesame oil · 300g rice"]},
+    {id:"d3", n:"Harissa chicken",
+      a:[515,41,52,17,"130g skinless thigh rubbed with harissa · 200g Brussels sprouts roasted in 1 tsp oil · 150g roasted potato"],
+      t:[960,72,104,30,"220g skinless thigh rubbed with harissa · 300g Brussels sprouts roasted in 2 tsp oil · 350g roasted potato"]},
+    {id:"d4", n:"Garlic-chili shrimp",
+      a:[485,49,45,14,"170g shrimp in 1 tsp oil · 150g quinoa · 100g blistered cherry tomatoes · spinach salad with 1 tsp oil and balsamic"],
+      t:[1015,84,110,28,"250g shrimp in 2 tsp oil · 300g quinoa · 150g blistered cherry tomatoes · spinach salad with 2 tsp oil and balsamic · 2 slices whole wheat bread"]},
+    {id:"d5", n:"Turkey larb lettuce cups", tag:"New",
+      a:[490,38,52,14,"140g lean ground turkey, dry-fried, with lime, fish sauce, shallot, mint and chili · butter lettuce · cucumber · 150g jasmine rice"],
+      t:[960,69,111,25,"250g lean ground turkey, dry-fried, with lime, fish sauce, shallot, mint and chili · butter lettuce · cucumber · 350g jasmine rice"]},
+    {id:"d6", n:"Sirloin with chimichurri", tag:"New",
+      a:[505,44,52,14,"120g trimmed sirloin · 2 tsp chimichurri · 200g roasted potato · 150g charred broccolini"],
+      t:[985,79,97,32,"220g trimmed sirloin · 1½ tbsp chimichurri · 400g potato roasted in 1 tsp oil · 200g charred broccolini"]},
+    {id:"d7", n:"Gochujang tofu bowl", tag:"New · meatless",
+      a:[525,38,50,21,"200g firm tofu crisped in 1 tbsp gochujang and 1 tsp sesame oil · 100g rice · bok choy · 40g edamame · kimchi"],
+      t:[1010,69,105,38,"350g firm tofu crisped in 1½ tbsp gochujang and 2 tsp sesame oil · 250g rice · bok choy · 80g edamame · kimchi"]},
+    {id:"d8", n:"Cod with white beans and tomatoes", tag:"New · one pan",
+      a:[500,54,49,7,"180g cod · 120g cannellini beans · 150g cherry tomatoes · 1 tsp olive oil · garlic, capers, lemon · wilted spinach · a 40g slice of sourdough"],
+      t:[985,94,101,18,"280g cod · 240g cannellini beans · 200g cherry tomatoes · 1 tbsp olive oil · garlic, capers, lemon · wilted spinach · 100g sourdough"]},
+    {id:"d9", n:"Chicken shawarma plate", tag:"New",
+      a:[515,41,46,18,"110g spiced skinless thigh · one 60g whole wheat pita · 50g garlic yogurt sauce · 30g hummus · cucumber-tomato salad with 1 tsp oil · pickles"],
+      t:[1015,82,88,37,"220g spiced skinless thigh · two 60g whole wheat pitas · 100g garlic yogurt sauce · 60g hummus · cucumber-tomato salad with 2 tsp oil · pickles"]},
+    {id:"d10", n:"Turkey meatballs marinara", tag:"New",
+      a:[510,38,52,16,"120g turkey meatballs · 125g marinara · 120g pasta · 10g parmesan · arugula with lemon"],
+      t:[1005,71,102,34,"220g turkey meatballs · 200g marinara · 250g pasta · 20g parmesan · arugula with lemon and 1 tsp oil"]}
+  ],
+  snack: [
+    {id:"s1", n:"Whey shake and fruit",
+      a:[155,24,12,2,"1 scoop whey in water · 1 clementine"],
+      t:[475,36,56,13,"1 scoop whey in 350ml whole milk · 1 banana · 1 clementine"]},
+    {id:"s2", n:"Tuna cucumber boats",
+      a:[135,25,4,1,"100g tuna in water with 1 tbsp Greek yogurt, lemon and dill · cucumber rounds"],
+      t:[410,45,36,8,"140g tuna in water with 2 tbsp Greek yogurt, 1 tsp olive oil, lemon and dill · cucumber · 2 slices toast"]},
+    {id:"s3", n:"Protein hot chocolate",
+      a:[145,26,8,1,"250ml ultra-filtered skim milk · half a scoop of chocolate whey, whisked in warm"],
+      t:[475,38,49,15,"400ml whole milk · 1 scoop chocolate whey, whisked in warm · 1 banana"]},
+    {id:"s4", n:"Turkey roll-ups",
+      a:[160,23,4,5,"90g deli turkey · mustard · pickle spears · 1 light string cheese"],
+      t:[480,37,61,10,"120g deli turkey and 1 string cheese on 2 slices bread with mustard and pickles · 1 apple"]},
+    {id:"s5", n:"Cottage cheese and pineapple",
+      a:[155,17,14,4,"150g low-fat cottage cheese · 60g pineapple"],
+      t:[460,38,35,20,"300g low-fat cottage cheese · 150g pineapple · 20g walnuts"]},
+    {id:"s6", n:"Honey-cinnamon skyr",
+      a:[145,17,18,0,"170g skyr · 1 tsp honey · cinnamon · 50g berries"],
+      t:[445,39,41,15,"300g skyr · 1 tsp honey · cinnamon · 150g berries · 30g almonds"]},
+    {id:"s7", n:"Yogurt ranch with vegetables",
+      a:[140,16,16,0,"150g Greek yogurt with garlic, dill and lemon · 150g carrots and peppers"],
+      t:[415,32,56,6,"250g Greek yogurt with garlic, dill, lemon and 1 tsp olive oil · 200g carrots and peppers · a 60g whole wheat pita"]},
+    {id:"s8", n:"Salted edamame",
+      a:[145,14,11,6,"120g shelled edamame · flaky salt"],
+      t:[435,28,48,18,"200g shelled edamame · flaky salt · 1 banana · 15g almonds"]},
+    {id:"s9", n:"Boiled eggs",
+      a:[145,13,1,10,"2 eggs · chili flakes and salt"],
+      t:[430,27,43,17,"3 eggs · chili flakes and salt · 2 slices toast · 1 clementine"]}
+  ]
+};
+
+const PROFILES = {
+  cut: {
+    key:"a", word:"cut",
+    lede:"Pick one breakfast, one dinner and one snack. Lunch stays as the plan sets it. The bar at the bottom adds up the day so you can see whether a combination fits.",
+    targets:[["1,550 kcal","daily average"],["1,600","training days"],["1,450–1,500","rest days"],["115–130g","protein"],["140–165g","carbs"],["45–55g","fat"]],
+    aims:{breakfast:"aim: ~400 kcal · 30g protein", lunch:"fixed from the plan", dinner:"aim: ~500 kcal · 35g protein · 45–55g carbs", snack:"aim: ~150 kcal · 25g protein"},
+    lunch:[500,45,50,10,"150g cooked chicken breast, turkey, lean beef, tofu or shrimp · 150g cooked rice or a medium potato · a large portion of vegetables · 1 tsp olive oil"],
+    of:{k:"of 1,550", p:"of 115–130g", c:"of 140–165g", f:"of 45–55g"},
+    pMin:115, c:[140,165], f:[45,55],
+    kcal(k){
+      if (k < 1450) return ["warn", (1450 - k) + " kcal under the rest-day floor"];
+      if (k <= 1500) return ["ok", "Fits a rest day"];
+      if (k <= 1620) return ["ok", "Fits a training day"];
+      return ["bad", "Over by " + (k - 1600) + " kcal"];
+    },
+    picks:{breakfast:"b1", dinner:"d1", snack:"s4"}
+  },
+  bulk: {
+    key:"t", word:"bulk",
+    lede:"The same dishes at bigger portions, sized for a lean gain on five training days a week.",
+    targets:[["3,000 kcal","daily average"],["3,100–3,200","lifting days"],["2,800","other days"],["160–185g","protein"],["330–400g","carbs"],["80–105g","fat"]],
+    aims:{breakfast:"aim: ~700 kcal · 45g protein", lunch:"same template, scaled", dinner:"aim: ~1,000 kcal · 55g+ protein", snack:"aim: ~450 kcal · 30g protein"},
+    lunch:[855,65,94,21,"180g cooked chicken breast, turkey, lean beef, tofu or shrimp · 300g cooked rice or two medium potatoes · a large portion of vegetables · 1 tbsp olive oil"],
+    of:{k:"of 3,000", p:"of 160–185g", c:"of 330–400g", f:"of 80–105g"},
+    pMin:160, c:[330,400], f:[80,105],
+    kcal(k){
+      if (k < 2700) return ["warn", (2700 - k) + " kcal short of a gaining day"];
+      if (k < 2950) return ["ok", "Fits a non-lifting day"];
+      if (k <= 3250) return ["ok", "Fits a lifting day"];
+      return ["warn", "Over by " + (k - 3200) + " kcal"];
+    },
+    picks:{breakfast:"b1", dinner:"d1", snack:"s4"}
+  }
+};
+
+const KEY = "cut-menu-state";
+let who = "cut";
+try {
+  const s = JSON.parse(localStorage.getItem(KEY));
+  if (s && PROFILES[s.who]) who = s.who;
+  if (s && s.picks) for (const w of Object.keys(PROFILES)) if (s.picks[w]) Object.assign(PROFILES[w].picks, s.picks[w]);
+} catch(e) {}
+function save(){
+  try { localStorage.setItem(KEY, JSON.stringify({who, picks:{cut:PROFILES.cut.picks, bulk:PROFILES.bulk.picks}})); } catch(e) {}
+}
+
+function esc(s){ return s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+function macros(v){ return '<span class="macros"><span>P ' + v[1] + 'g</span><span>C ' + v[2] + 'g</span><span>F ' + v[3] + 'g</span></span>'; }
+function num(n){ return n.toLocaleString("en-US"); }
+
+function render(){
+  const P = PROFILES[who];
+  document.getElementById("mode-word").textContent = P.word;
+  document.getElementById("lede").textContent = P.lede;
+  document.getElementById("targets").innerHTML = P.targets.map(t => "<li><b>" + esc(t[0]) + "</b> " + esc(t[1]) + "</li>").join("");
+  document.querySelectorAll(".switch button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.who === who)));
+  for (const c of ["breakfast","lunch","dinner","snack"]) document.getElementById("aim-" + c).textContent = P.aims[c];
+  document.getElementById("lunch").innerHTML =
+    '<div class="line"><span class="name">Lean protein, rice and vegetables</span><span class="dots"></span><span class="fig">' + num(P.lunch[0]) + ' kcal</span></div>' +
+    macros(P.lunch) + '<p class="what">' + esc(P.lunch[4]) + '</p>';
+  for (const course of Object.keys(MENU)) {
+    document.getElementById(course).innerHTML = MENU[course].map(d => {
+      const v = d[P.key];
+      return '<button type="button" class="dish" id="dish-' + d.id + '" data-course="' + course + '" data-id="' + d.id + '" aria-pressed="' + (P.picks[course] === d.id) + '">' +
+        (d.tag ? '<span class="tag">' + esc(d.tag) + '</span>' : '') +
+        '<span class="line"><span class="name">' + esc(d.n) + '</span><span class="dots"></span>' +
+        '<span class="fig">' + num(v[0]) + ' kcal</span></span>' + macros(v) +
+        '<span class="what">' + esc(v[4]) + '</span></button>';
+    }).join("");
+  }
+  for (const m of ["k","p","c","f"]) document.getElementById("o-" + m).textContent = P.of[m];
+  tally();
+}
+
+function setTot(id, text, cls){ const el = document.getElementById(id); el.textContent = text; el.className = "v " + cls; }
+function band(v, r){ return v < r[0] || v > r[1] ? "warn" : "ok"; }
+
+function tally(){
+  const P = PROFILES[who];
+  const t = [P.lunch[0], P.lunch[1], P.lunch[2], P.lunch[3]];
+  for (const course of Object.keys(MENU)) {
+    const d = MENU[course].find(x => x.id === P.picks[course]);
+    if (d) for (let i = 0; i < 4; i++) t[i] += d[P.key][i];
+  }
+  const kc = P.kcal(t[0]);
+  setTot("t-k", num(t[0]), kc[0]);
+  setTot("t-p", t[1] + "g", t[1] < P.pMin ? "warn" : "ok");
+  setTot("t-c", t[2] + "g", band(t[2], P.c));
+  setTot("t-f", t[3] + "g", band(t[3], P.f));
+  const kp = document.getElementById("kpill");
+  kp.className = "pill " + kc[0]; kp.textContent = kc[1];
+}
+
+document.addEventListener("click", e => {
+  const sw = e.target.closest(".switch button");
+  if (sw) { who = sw.dataset.who; save(); render(); return; }
+  const b = e.target.closest(".dish");
+  if (!b) return;
+  const P = PROFILES[who], course = b.dataset.course, id = b.dataset.id;
+  P.picks[course] = P.picks[course] === id ? null : id;
+  document.querySelectorAll('.dish[data-course="' + course + '"]').forEach(x => x.setAttribute("aria-pressed", String(x.dataset.id === P.picks[course])));
+  save(); tally();
+});
+render();
+</script>
+
+</body></html>

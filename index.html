@@ -123,6 +123,9 @@ figcaption{margin-top:10px;font-size:15px;line-height:1.4;color:#d6d6db}figcapti
 .who{background:var(--ink);color:#fff}.job{display:grid;grid-template-columns:1fr 1.6fr;gap:10px 40px;padding:28px 0;border-top:1px solid #ffffff3d;align-items:baseline}.job:first-of-type{margin-top:40px}.job b{font:600 clamp(28px,3.6vw,48px)/1 var(--display);letter-spacing:-.025em}.job span{font-size:19px}.job small{display:block;font-size:16px;color:#b9b9c2;margin-top:4px}
 .end{background:var(--peach);color:var(--wine)}.end .in{display:grid;grid-template-columns:1.4fr 1fr;gap:40px;align-items:end}.end a{font-weight:600}.end li{padding:6px 0}
 
+.chats{padding-block:clamp(40px,5vw,72px)}.chats h2{font-size:clamp(24px,2.7vw,38px)}.chats .in{display:grid;grid-template-columns:1fr 1.6fr;gap:20px 40px;align-items:start}.chats h2+p{margin-top:10px;color:var(--mute)}
+.chats li a{display:block;padding:18px 0;border-top:1px solid var(--line);text-decoration:none}.chats li:last-child a{border-bottom:1px solid var(--line)}.chats li b{display:block;font:600 21px/1.2 var(--display)}.chats li span{display:block;margin-top:4px;color:var(--mute)}.chats a:hover b{text-decoration:underline}
+
 @media(max-width:1000px){
 #ink g{translate:0 -62px}.open{grid-template-rows:none;height:auto}.t{height:330px}.hi{grid-column:span 12;padding-block:30px 40px}.t{grid-column:span 4;min-height:320px}.t-train{grid-row:auto;grid-column:span 4;order:1}.t-willow{grid-column:span 8}.t-deck{order:2;grid-column:span 6}.t-mori{order:3;grid-column:span 6}.t-sift{order:4;grid-column:span 12}
 .tok{grid-template-columns:1fr}.app{min-height:0}.app>div{padding-inline:28px}
@@ -130,7 +133,7 @@ figcaption{margin-top:10px;font-size:15px;line-height:1.4;color:#d6d6db}figcapti
 @media(max-width:640px){
 .t-train,.t-deck{grid-column:span 6;height:350px}.t-willow,.t-sift,.t-mori{grid-column:span 12}.pair{gap:8px;padding:16px 12px}
 .app{grid-template-columns:1fr}.app>div{padding:28px var(--g) 44px}.app figure,.app:nth-child(even) figure{order:-1;min-height:380px}.app.a-w figure{min-height:0;aspect-ratio:4/3}.phs{position:relative;inset:auto;width:100%;padding:48px 20px 20px}
-.stage,.facts,.eng,.pick,.nums,.end .in{grid-template-columns:1fr}.job{grid-template-columns:1fr}
+.stage,.facts,.eng,.pick,.nums,.chats .in,.end .in{grid-template-columns:1fr}.job{grid-template-columns:1fr}
 .pickapp{--ring:3px}.pickapp button{font-size:12px;letter-spacing:-.01em}
 .three figcaption span{display:none}.map li{grid-template-columns:1fr}.map .w{width:4px;height:14px;margin-left:36px}.map li+li{margin-top:12px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
@@ -203,6 +206,11 @@ figcaption{margin-top:10px;font-size:15px;line-height:1.4;color:#d6d6db}figcapti
  <div class="job"><b>Microsoft</b><span>Design tokens, component specs and shared interaction patterns for Microsoft 365 and Copilot, including voice.<small>Senior Product Designer, Fluent Design System</small></span></div>
  <div class="job"><b>Compass</b><span>A data visualization library, a color palette system and the documentation site.<small>Senior Product Designer II, Design Systems</small></span></div>
  <div class="job"><b>Protenus</b><span>The design system and UI framework that designers and engineers built the product on.<small>Director of Design, then Chief Design Officer</small></span></div>
+</div></section>
+<section class="band chats" id="chats"><div class="in"><div><h2>Made in a chat</h2><p>Small tools I made by talking to Claude.</p></div>
+ <ul>
+  <li><a href="/cut-menu/"><b>The cut menu</b><span>Pick your meals and see how the day adds up.</span></a></li>
+ </ul>
 </div></section>
 </main>
 <footer class="band end"><div class="in"><h2>Give me a messy product and I'll look for its parts.</h2><ul><li><a href="https://www.linkedin.com/in/tuesclark/">LinkedIn</a></li><li><a href="https://trainwreckapp.com">trainwreckapp.com</a></li><li><a href="https://willow.art">willow.art</a></li><li><a href="https://siffter.app">siffter.app</a></li></ul></div></footer>
