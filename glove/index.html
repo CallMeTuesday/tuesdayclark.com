@@ -20,6 +20,7 @@
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--ink);font:400 15px/1.4 var(--display)}
 button,input{font:inherit;color:inherit}
+#license-title:focus{outline:0}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -37,7 +38,15 @@ button,input{font:inherit;color:inherit}
 .toggles{display:flex;gap:6px;pointer-events:auto}
 .chip{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:6px 11px;font:500 12px/1 var(--display);cursor:pointer}
 .chip[aria-pressed="true"]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
-.msg{position:absolute;inset:auto 16px 12px 16px;font:400 12px/1.3 var(--mono);color:var(--muted);pointer-events:none}
+.legal{position:absolute;left:16px;right:16px;bottom:4px;margin:0;font:400 12px/1.3 var(--display);color:var(--muted);pointer-events:none}
+.legal button{border:0;background:none;padding:10px 4px;font:600 12px/1.3 var(--display);color:var(--ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer;pointer-events:auto}
+.license{width:min(480px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;border:0;border-radius:16px;padding:24px;background:var(--panel);color:var(--ink);box-shadow:0 24px 80px #0006}
+.license::backdrop{background:#0009}
+.license h2{margin:0;font:600 22px/1.2 var(--display);letter-spacing:-.01em}.license h3{margin:20px 0 6px;font:600 15px/1.3 var(--display)}
+.license p{margin:8px 0 0}.license ul{margin:0;padding-left:20px}.license li{margin:4px 0}.license a{color:inherit;text-underline-offset:3px}
+.license .fine{margin-top:20px;padding-top:14px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+.license form{margin-top:20px}.license form button{width:100%;height:44px;border:0;border-radius:8px;background:var(--ink);color:var(--panel);font:600 14px/1 var(--display);cursor:pointer}
+.msg{position:absolute;inset:auto 16px 42px 16px;font:400 12px/1.3 var(--mono);color:var(--muted);pointer-events:none}
 @media (min-width:860px){.app{flex-direction:row}.stage{flex:1 1 auto}.panel{flex:0 0 380px;border-left:1px solid var(--line);border-top:0}}
 </style>
 <div class="app">
@@ -51,6 +60,7 @@ button,input{font:inherit;color:inherit}
       </div>
     </div>
     <div class="msg" id="msg">Loading model…</div>
+    <p class="legal">© 2026 Tuesday Clark and Iliya Mirochnik <button type="button" id="open-license" aria-haspopup="dialog">License</button></p>
   </div>
 
 <style>
@@ -109,6 +119,18 @@ details .row label{font:400 12px/1 var(--mono);color:var(--muted)}
     <p class="foot">Drag to orbit, pinch or scroll to zoom, two fingers or right-drag to pan. Deformation is plain linear skinning, the same as a game engine would show, so tight curls pinch slightly at the knuckles.</p>
   </div>
 </div>
+
+<dialog class="license" id="license" aria-labelledby="license-title">
+  <h2 id="license-title" tabindex="-1" autofocus>Free to play with, not to sell or reproduce</h2>
+  <p>The glove was modeled by <a href="https://www.iliyamirochnik.com">Iliya Mirochnik</a>. The rig and this page are by <a href="/">Tuesday Clark</a>.</p>
+  <h3>You can</h3>
+  <ul><li>Turn it, pose it and save your poses here, for free.</li><li>Look at how the page is made.</li></ul>
+  <h3>Without our permission, you can't</h3>
+  <ul><li>Sell the glove, or anything made from it.</li><li>Reproduce it. That covers copying, sharing, republishing and 3D printing, even if you change it.</li></ul>
+  <p>Want to do something else with it? Ask on <a href="https://www.linkedin.com/in/tuesclark/">LinkedIn</a>.</p>
+  <p class="fine">© 2026 Tuesday Clark and Iliya Mirochnik. All other rights reserved. The 3D viewer uses three.js, which has its own MIT license.</p>
+  <form method="dialog"><button>Close</button></form>
+</dialog>
 
 <script src="model.js"></script>
 <script type="importmap">
@@ -478,6 +500,8 @@ function start(saved){
   buildControls(); syncUI();
   $('presets').addEventListener('click', e => { const b = e.target.closest('button'); if (b) goPose(b.dataset.pose); });
   setupSaved();
+  $('open-license').addEventListener('click', () => $('license').showModal());
+  $('license').addEventListener('click', e => { if (e.target === e.currentTarget){ const r = e.currentTarget.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) e.currentTarget.close(); } });
   $('tog-bones').addEventListener('click', () => { state.bones = !state.bones; syncUI(); applyToggles(); });
   $('tog-wire').addEventListener('click', () => { state.wire = !state.wire; syncUI(); applyToggles(); });
   $('btn-view').addEventListener('click', resetView);

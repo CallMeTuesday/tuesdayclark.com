@@ -1,0 +1,18 @@
+Four-fingered glove
+Copyright 2026 Tuesday Clark and Iliya Mirochnik. All other rights reserved.
+
+The glove was modeled by Iliya Mirochnik (https://www.iliyamirochnik.com).
+The rig and the page are by Tuesday Clark (https://www.tuesdayclark.com).
+This license covers everything in this folder, including the 3D model in model.js.
+
+You can:
+- Turn it, pose it and save your poses on tuesdayclark.com, for free.
+- Look at how the page is made.
+
+Without our permission, you can't:
+- Sell the glove, or anything made from it.
+- Reproduce it. That covers copying, sharing, republishing and 3D printing, even if you change it.
+
+To ask for permission: https://www.linkedin.com/in/tuesclark/
+
+The 3D viewer uses three.js, which has its own MIT license.
