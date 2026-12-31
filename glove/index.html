@@ -47,7 +47,7 @@ button,input{font:inherit;color:inherit}
 .license .fine{margin-top:20px;padding-top:14px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
 .license form{margin-top:20px}.license form button{width:100%;height:44px;border:0;border-radius:8px;background:var(--ink);color:var(--panel);font:600 14px/1 var(--display);cursor:pointer}
 .msg{position:absolute;inset:auto 16px 42px 16px;font:400 12px/1.3 var(--mono);color:var(--muted);pointer-events:none}
-@media (min-width:860px){.app{flex-direction:row}.stage{flex:1 1 auto}.panel{flex:0 0 380px;border-left:1px solid var(--line);border-top:0}}
+@media (min-width:860px){.app{flex-direction:row}.stage{flex:1 1 0;min-width:0}}
 </style>
 <div class="app">
   <div class="stage" id="stage">
@@ -64,23 +64,21 @@ button,input{font:inherit;color:inherit}
   </div>
 
 <style>
-.panel{flex:1 1 auto;min-height:0;overflow-y:auto;background:var(--panel);border-top:1px solid var(--line);padding:14px 16px 28px}
-.presets{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.presets button{border:1px solid var(--line);background:transparent;border-radius:8px;padding:10px 6px;font:500 13px/1.1 var(--display);cursor:pointer}
-.save-pose{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:12px}
-.save-pose input{min-width:0;border:1px solid var(--line);background:transparent;border-radius:8px;padding:0 12px;height:44px;font:400 16px/1 var(--display)}
+.panel{flex:1 1 auto;min-height:0;overflow-y:auto;background:var(--panel);border-top:1px solid var(--line);padding:14px 16px 0;scroll-padding-bottom:140px}
+@media (min-width:860px){.panel{flex:0 0 340px;border-left:1px solid var(--line);border-top:0}}
+.pose-row{display:grid;gap:8px}
+.pose-row label{font:600 12px/1 var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.pick{position:relative}.pick::after{content:"";position:absolute;right:16px;top:50%;width:8px;height:8px;margin-top:-6px;border:solid var(--muted);border-width:0 2px 2px 0;rotate:45deg;pointer-events:none}
+.pick select{appearance:none;-webkit-appearance:none;width:100%;height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:0 40px 0 12px;font:500 16px/1.2 var(--display);text-overflow:ellipsis;cursor:pointer}
+.textbtn{border:0;background:none;padding:12px 0;font:600 13px/1.2 var(--display);text-decoration:underline;text-underline-offset:3px;cursor:pointer;color:var(--ink);justify-self:start}
+.textbtn[hidden]{display:none}
+.note{display:flex;align-items:center;gap:12px;margin:4px 0 0;font:400 13px/1.4 var(--display);color:var(--muted)}.note:has(#note-text:empty){display:none}
+/* sticks to the bottom of the tools while there are changes to save, and still takes up room at the end of the list */
+.save-pose{position:sticky;bottom:0;z-index:2;margin:16px -16px 0;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));background:var(--panel);border-top:1px solid var(--line);box-shadow:0 -10px 24px #0000001f;display:grid;gap:8px}
+.save-pose[hidden]{display:none}
+.save-pose input{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:0 12px;height:44px;font:400 16px/1 var(--display)}
 .save-pose input::placeholder{color:var(--muted);opacity:1}
-.save-pose button{border:0;background:var(--ink);color:var(--panel);border-radius:8px;padding:0 16px;height:44px;font:600 14px/1 var(--display);cursor:pointer}
-.saved{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}.saved:empty{display:none}
-.saved li{display:grid;grid-template-columns:1fr 44px;border:1px solid var(--line);border-radius:8px}
-.saved li:has([aria-pressed="true"]){border-color:var(--accent)}
-.saved button{border:0;background:none;height:44px;cursor:pointer;font:500 13px/1.1 var(--display)}
-.saved .load{text-align:left;padding:0 12px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.saved .load[aria-pressed="true"]{color:var(--accent)}
-.saved .del{color:var(--muted);font-size:20px}.saved .del:hover{color:var(--ink)}
-.note{display:flex;align-items:center;gap:10px;margin:6px 0 0;font:400 13px/1.4 var(--display);color:var(--muted)}.note:has(#note-text:empty){display:none}
-.note button{border:0;background:none;padding:10px 4px;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer;color:var(--ink)}
-.presets button:hover{border-color:var(--muted)}
-.presets button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+.save-pose button{width:100%;border:0;background:var(--ink);color:var(--panel);border-radius:8px;height:44px;font:600 14px/1 var(--display);cursor:pointer}
 .group{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
 .group h2{margin:0 0 6px;font:600 12px/1 var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .row{display:grid;grid-template-columns:58px 1fr 46px;align-items:center;gap:10px;min-height:36px}
@@ -92,31 +90,20 @@ summary{cursor:pointer;font:400 12px/1 var(--mono);color:var(--muted);padding:6p
 details .row label{font:400 12px/1 var(--mono);color:var(--muted)}
 .check{display:flex;align-items:center;gap:10px;min-height:36px;font:400 13px/1.2 var(--display)}
 .check input{width:18px;height:18px;margin:0;accent-color:var(--accent)}
-.save{width:100%;margin-top:8px;border:1px solid var(--accent);background:var(--accent);color:var(--panel);border-radius:8px;padding:12px;font:600 14px/1 var(--display);cursor:pointer}
+.save{width:100%;margin-top:8px;border:0;background:var(--accent);color:var(--panel);border-radius:8px;height:44px;font:600 14px/1 var(--display);cursor:pointer}
 .save[disabled]{opacity:.45;cursor:default}
-.status{margin:8px 0 0;min-height:1.4em;font:400 12px/1.4 var(--mono);color:var(--muted)}
-.foot{margin-top:16px;font:400 12px/1.5 var(--display);color:var(--muted);max-width:60ch}
+.status{margin:8px 0 0;font:400 13px/1.4 var(--display);color:var(--muted)}
+.foot{padding-bottom:28px;margin:16px 0 0;font:400 12px/1.5 var(--display);color:var(--muted);max-width:60ch}
 </style>
   <div class="panel">
-    <div class="presets" id="presets" role="group" aria-label="Preset poses">
-      <button type="button" data-pose="rest">Rest</button>
-      <button type="button" data-pose="half">Half curl</button>
-      <button type="button" data-pose="fist">Fist</button>
-      <button type="button" data-pose="point">Point</button>
-      <button type="button" data-pose="spread">Spread</button>
-      <button type="button" data-pose="thumbsup">Thumbs up</button>
-      <button type="button" data-pose="relaxed">Relaxed</button>
-      <button type="button" data-pose="peace">Peace</button>
-      <button type="button" data-pose="ok">OK</button>
-      <button type="button" data-pose="horns">Rock on</button>
-      <button type="button" data-pose="callme">Call me</button>
-      <button type="button" data-pose="gun">Finger gun</button>
+    <div class="pose-row"><label for="pose">Pose</label>
+      <div class="pick"><select id="pose"><option value="custom" hidden disabled>Custom, not saved</option><optgroup label="Stock poses"><option value="rest">Rest</option><option value="half">Half curl</option><option value="fist">Fist</option><option value="point">Point</option><option value="spread">Spread</option><option value="thumbsup">Thumbs up</option><option value="relaxed">Relaxed</option><option value="peace">Peace</option><option value="ok">OK</option><option value="horns">Rock on</option><option value="callme">Call me</option><option value="gun">Finger gun</option></optgroup><optgroup label="Saved poses" id="saved" hidden></optgroup></select></div>
+      <button type="button" class="textbtn" id="delete-pose" hidden>Delete this pose</button>
     </div>
-    <form class="save-pose" id="save-pose"><input id="pose-name" type="text" maxlength="40" autocomplete="off" placeholder="Name (optional)" aria-label="Pose name"><button type="submit">Save pose</button></form>
-    <ul class="saved" id="saved" aria-label="Your saved poses"></ul>
-    <div class="note" role="status"><span id="note-text"></span><button type="button" id="undo" hidden>Undo</button></div>
+    <div class="note" role="status"><span id="note-text"></span><button type="button" class="textbtn" id="undo" hidden>Undo</button></div>
     <div id="groups"></div>
     <p class="foot">Drag to orbit, pinch or scroll to zoom, two fingers or right-drag to pan. Deformation is plain linear skinning, the same as a game engine would show, so tight curls pinch slightly at the knuckles.</p>
+    <form class="save-pose" id="save-pose" hidden><input id="pose-name" type="text" maxlength="40" autocomplete="off" enterkeyhint="done" placeholder="Name (optional)" aria-label="Pose name"><button type="submit">Save pose</button></form>
   </div>
 </div>
 
@@ -124,9 +111,9 @@ details .row label{font:400 12px/1 var(--mono);color:var(--muted)}
   <h2 id="license-title" tabindex="-1" autofocus>Free to play with, not to sell or reproduce</h2>
   <p>The glove was modeled by <a href="https://www.iliyamirochnik.com">Iliya Mirochnik</a>. The rig and this page are by <a href="/">Tuesday Clark</a>.</p>
   <h3>You can</h3>
-  <ul><li>Turn it, pose it and save your poses here, for free.</li><li>Look at how the page is made.</li></ul>
+  <ul><li>Turn it, pose it and save your poses here, for free.</li><li>Export an STL and 3D print it for yourself.</li><li>Look at how the page is made.</li></ul>
   <h3>Without our permission, you can't</h3>
-  <ul><li>Sell the glove, or anything made from it.</li><li>Reproduce it. That covers copying, sharing, republishing and 3D printing, even if you change it.</li></ul>
+  <ul><li>Sell the glove, a print of it, or anything else made from it.</li><li>Reproduce it beyond prints for yourself. That covers copying, sharing or republishing the files, even if you change them.</li></ul>
   <p>Want to do something else with it? Ask on <a href="https://www.linkedin.com/in/tuesclark/">LinkedIn</a>.</p>
   <p class="fine">© 2026 Tuesday Clark and Iliya Mirochnik. All other rights reserved. The 3D viewer uses three.js, which has its own MIT license.</p>
   <form method="dialog"><button>Close</button></form>
@@ -190,7 +177,10 @@ function row(id, label, min, max, value){
   return `<div class="row"><label for="${id}">${label}</label><input type="range" id="${id}" min="${min}" max="${max}" step="1" value="${value}"><output id="${id}-out" for="${id}"></output></div>`;
 }
 function buildControls(){
-  let h = `<section class="group"><h2>Knuckles</h2>` + row('skin-soften', 'Soften', 0, 100, SOFTEN_DEFAULT) + `</section>`
+  let h = `<section class="group"><h2>3D print</h2>` + row('print-h', 'Height', 20, 200, 80)
+    + `<label class="check" for="print-flat"><input type="checkbox" id="print-flat" checked> Flat base, so it stands on the cuff</label>`
+    + `<button class="save" id="btn-stl" type="button" disabled>Export STL</button><p class="status" id="stl-status" role="status">Height is for the open hand. Curled poses come out shorter.</p></section>`;
+  h += `<section class="group"><h2>Knuckles</h2>` + row('skin-soften', 'Soften', 0, 100, SOFTEN_DEFAULT) + `</section>`
     + `<section class="group"><h2>Thumb pad</h2>` + row('shape-pad', 'Size', -30, 100, PAD_DEFAULT) + `</section>`;
   for (const d of DIGITS){
     h += `<section class="group"><h2>${d.label}</h2>`
@@ -205,15 +195,21 @@ function buildControls(){
   $('groups').innerHTML = h;
   $('groups').addEventListener('input', e => {
     const [kind, key] = e.target.id.split(/-(.+)/); const v = +e.target.value;
+    if (tween && kind !== 'print'){ tween.dur = 0; tickTween(); e.target.value = v; }   // finish a move in progress, then apply this slider
     if (kind === 'curl'){ const d = DIGITS.find(x => x.id === key); JOINTS.forEach((j, i) => state.j[key + '_' + j] = Math.round(d.max[i] * v / 100)); }
     else if (kind === 'spread') state.spread[key] = v;
     else if (kind === 'swing') state.swing[key] = v;
     else if (kind === 'j') state.j[key] = v;
     else if (kind === 'wrist') state.wrist[key] = v;
-    else if (kind === 'shape'){ state.pad = v; syncUI(e.target.id); applyPad(); return; }
-    else if (kind === 'skin'){ state.soften = v; syncUI(e.target.id); applySkin(); return; }
-    state.pose = null; syncUI(e.target.id); applyPose();
+    else if (kind === 'shape') state.pad = v;
+    else if (kind === 'skin') state.soften = v;
+    else if (kind === 'print'){ if (key === 'h') state.print.h = v; else state.print.flat = e.target.checked; syncUI(e.target.id); return; }
+    else return;
+    state.pose = 'custom'; note(''); syncUI(e.target.id);
+    if (kind === 'shape') applyPad(); else if (kind === 'skin') applySkin(); else applyPose();
   });
+  // the save bar appears during the first drag: once it ends, bring the slider out from under the bar
+  $('groups').addEventListener('change', e => { const r = e.target.closest('.row'), bar = $('save-pose'); if (r && !bar.hidden && r.getBoundingClientRect().bottom > bar.getBoundingClientRect().top) r.scrollIntoView({ block:'nearest' }); });
 }
 function digitCurlPct(d){ // average of the three joints against their maxima
   return Math.round(JOINTS.reduce((a, j, i) => a + state.j[d.id + '_' + j] / d.max[i], 0) / 3 * 100);
@@ -231,8 +227,10 @@ function syncUI(skipId){
   for (const w of WRIST) set(`wrist-${w.key}`, state.wrist[w.key], '°');
   set('skin-soften', state.soften, '%');
   set('shape-pad', state.pad, '%');
-  for (const b of $('presets').children) b.setAttribute('aria-pressed', String(b.dataset.pose === state.pose));
-  for (const b of $('saved').querySelectorAll('.load')) b.setAttribute('aria-pressed', String('saved:' + b.dataset.id === state.pose));
+  set('print-h', state.print.h, ' mm'); $('print-flat').checked = state.print.flat;
+  if ($('pose').value !== state.pose) $('pose').value = state.pose;
+  $('save-pose').hidden = state.pose !== 'custom';
+  $('delete-pose').hidden = !state.pose.startsWith('saved:');
   $('tog-bones').setAttribute('aria-pressed', String(state.bones));
   $('tog-wire').setAttribute('aria-pressed', String(state.wire));
 }
@@ -307,7 +305,7 @@ function init(){
     camera.near = sph.radius / 100; camera.far = sph.radius * 100;
     restHeight = box.max.y - box.min.y;
     home = { target:sph.center.clone(), dir:new THREE.Vector3(-0.55, 0.28, 1).normalize(), radius:sph.radius };
-    findThumbAxes(); prepareSkin(); applySkin(); preparePad(); applyPad(); resetView(); applyToggles(); applyPose();
+    findThumbAxes(); prepareSkin(); applySkin(); preparePad(); applyPad(); resetView(); applyToggles(); applyPose(); $('btn-stl').disabled = false;
     const missing = DIGITS.flatMap(d => JOINTS.map(j => d.id + '_' + j)).concat('hand').filter(n => !bones[n]);
     $('msg').textContent = missing.length ? 'Missing bones: ' + missing.join(', ') : '';
   }, err => { $('msg').textContent = 'The model could not be read: ' + (err && err.message || err); });
@@ -411,7 +409,81 @@ function applyPad(){
   needsRender = true;
 }
 
+// ---- 3D print export -------------------------------------------------------
+// Bakes the current pose (with the knuckle blend and thumb pad as set) into a binary STL in millimetres,
+// Z up, standing on the cuff. Height is the open hand's height, so changing the pose does not change the scale.
+// With a flat base, the bottom 5% is sliced off on a plane and the cut is capped, which keeps the mesh closed.
 let restHeight = 0;
+function buildSTL(){
+  const geo = mesh.geometry, n = geo.attributes.position.count, ix = geo.index, v = new THREE.Vector3();
+  scene.updateMatrixWorld(true); mesh.skeleton.update();
+  const k = state.print.h / restHeight, P = new Float64Array(n * 3);
+  let zmin = Infinity, zmax = -Infinity;
+  for (let i = 0; i < n; i++){ mesh.getVertexPosition(i, v); mesh.localToWorld(v);
+    P[i * 3] = v.x * k; P[i * 3 + 1] = -v.z * k; P[i * 3 + 2] = v.y * k;      // model Y-up to printer Z-up
+    zmin = Math.min(zmin, P[i * 3 + 2]); zmax = Math.max(zmax, P[i * 3 + 2]); }
+  const tris = [];   // flat list of xyz triples
+  const push = (a, b, c) => tris.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]);
+  const pt = i => [P[i * 3], P[i * 3 + 1], P[i * 3 + 2]];
+  let zc = zmin;
+  if (!state.print.flat){ for (let t = 0; t < ix.count; t += 3) push(pt(ix.getX(t)), pt(ix.getX(t + 1)), pt(ix.getX(t + 2))); }
+  else {
+    zc = zmin + 0.05 * (zmax - zmin);
+    for (let i = 0; i < n; i++) if (Math.abs(P[i * 3 + 2] - zc) < 1e-7){ zc += 1e-5; i = -1; }   // keep every vertex strictly off the plane
+    const cutPts = new Map(), segs = [];   // one shared cut point per mesh edge, so neighbouring triangles meet exactly
+    const cut = (a, b) => { const key = a < b ? a * n + b : b * n + a; let c = cutPts.get(key);
+      if (!c){ const za = P[a * 3 + 2], zb = P[b * 3 + 2], f = (zc - za) / (zb - za); c = { p:[P[a * 3] + (P[b * 3] - P[a * 3]) * f, P[a * 3 + 1] + (P[b * 3 + 1] - P[a * 3 + 1]) * f, zc], id:cutPts.size }; cutPts.set(key, c); } return c; };
+    for (let t = 0; t < ix.count; t += 3){
+      const id = [ix.getX(t), ix.getX(t + 1), ix.getX(t + 2)], up = id.map(i => P[i * 3 + 2] > zc), cnt = up[0] + up[1] + up[2];
+      if (cnt === 3){ push(pt(id[0]), pt(id[1]), pt(id[2])); continue; }
+      if (cnt === 0) continue;
+      const poly = [], seg = [];
+      for (let e = 0; e < 3; e++){ const a = id[e], b = id[(e + 1) % 3];
+        if (up[e]) poly.push(pt(a));
+        if (up[e] !== up[(e + 1) % 3]){ const c = cut(a, b); poly.push(c.p); seg.push(c); } }
+      for (let j = 1; j + 1 < poly.length; j++) push(poly[0], poly[j], poly[j + 1]);
+      segs.push(seg);
+    }
+    // chain the cut segments into loops and cap each with a fan facing down
+    const next = new Map(); for (const [a, b] of segs){ (next.get(a.id) || next.set(a.id, []).get(a.id)).push(b); (next.get(b.id) || next.set(b.id, []).get(b.id)).push(a); }
+    const byId = new Map(); for (const c of cutPts.values()) byId.set(c.id, c);
+    const seen = new Set();
+    for (const start of byId.values()){
+      if (seen.has(start.id)) continue;
+      const loop = [start]; seen.add(start.id); let cur = start;
+      for (;;){ const nx = (next.get(cur.id) || []).find(c => !seen.has(c.id)); if (!nx) break; loop.push(nx); seen.add(nx.id); cur = nx; }
+      if (loop.length < 3) continue;
+      let cx = 0, cy = 0, area = 0; for (const c of loop){ cx += c.p[0]; cy += c.p[1]; } cx /= loop.length; cy /= loop.length;
+      for (let j = 0; j < loop.length; j++){ const a = loop[j].p, b = loop[(j + 1) % loop.length].p; area += a[0] * b[1] - b[0] * a[1]; }
+      const ctr = [cx, cy, zc];
+      for (let j = 0; j < loop.length; j++){ const a = loop[j].p, b = loop[(j + 1) % loop.length].p; if (area > 0) push(ctr, b, a); else push(ctr, a, b); }
+    }
+  }
+  const nt = tris.length / 9, buf = new ArrayBuffer(84 + nt * 50), dv = new DataView(buf);
+  dv.setUint32(80, nt, true);
+  let o = 84, bb = [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity];
+  for (let t = 0; t < nt; t++){ const q = tris.slice(t * 9, t * 9 + 9); q[2] -= zc; q[5] -= zc; q[8] -= zc;
+    const ux = q[3] - q[0], uy = q[4] - q[1], uz = q[5] - q[2], wx = q[6] - q[0], wy = q[7] - q[1], wz = q[8] - q[2];
+    let nx = uy * wz - uz * wy, ny = uz * wx - ux * wz, nz = ux * wy - uy * wx; const len = Math.hypot(nx, ny, nz) || 1;
+    dv.setFloat32(o, nx / len, true); dv.setFloat32(o + 4, ny / len, true); dv.setFloat32(o + 8, nz / len, true);
+    for (let j = 0; j < 9; j++){ dv.setFloat32(o + 12 + j * 4, q[j], true); const a = j % 3; bb[a] = Math.min(bb[a], q[j]); bb[a + 3] = Math.max(bb[a + 3], q[j]); }
+    o += 50; }
+  return { buf, tris:nt, size:[bb[3] - bb[0], bb[4] - bb[1], bb[5] - bb[2]] };
+}
+function setupExport(){
+  const btn = $('btn-stl'), st = $('stl-status');
+  btn.addEventListener('click', () => {
+    if (tween){ tween.dur = 0; tickTween(); }
+    try {
+      const out = buildSTL(), label = state.pose === 'custom' ? 'custom' : $('pose').selectedOptions[0].textContent;
+      const slug = label.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w]+/g, '-').replace(/^-+|-+$/g, '').toLowerCase() || 'custom';
+      const a = document.createElement('a'), url = URL.createObjectURL(new Blob([out.buf], { type:'model/stl' }));
+      a.href = url; a.download = `glove-${slug}-${state.print.h}mm.stl`; document.body.append(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+      st.textContent = `Exported ${a.download}: ${out.size.map(x => x.toFixed(0)).join(' × ')} mm. Bent fingers can overlap, so check the slicer preview before you print.`;
+    } catch (err){ st.textContent = "Couldn't make the STL: " + err.message; }
+  });
+}
 
 // ---- Presets (short tween between poses) -----------------------------------
 let tween = null;
@@ -456,12 +528,9 @@ function writeSaved(list){
 }
 function note(text, undo = false){ $('note-text').textContent = text; $('undo').hidden = !undo; }
 function drawSaved(){
-  $('saved').replaceChildren(...saved.map(p => {
-    const li = document.createElement('li'), load = document.createElement('button'), del = document.createElement('button');
-    load.type = del.type = 'button'; load.className = 'load'; del.className = 'del'; load.dataset.id = del.dataset.id = p.id;
-    load.textContent = p.name; del.textContent = '×'; del.setAttribute('aria-label', 'Delete ' + p.name);
-    li.append(load, del); return li;
-  }));
+  $('saved').replaceChildren(...saved.map(p => new Option(p.name, 'saved:' + p.id)));
+  $('saved').hidden = !saved.length;
+  if (state.pose.startsWith('saved:') && !saved.some(p => 'saved:' + p.id === state.pose)) state.pose = 'custom';   // its entry is gone: what is on screen can be saved again
   syncUI();
 }
 function savePose(name){
@@ -470,7 +539,7 @@ function savePose(name){
   if (!name){ let i = 1; while (list.some(p => p.name === 'Pose ' + i)) i++; name = 'Pose ' + i; }
   const { j, spread, swing, wrist, soften, pad } = JSON.parse(JSON.stringify(state)), id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   const before = state.pose; state.pose = 'saved:' + id;
-  if (writeSaved([...list, { id, name, j, spread, swing, wrist, soften, pad }])){ $('pose-name').value = ''; note('Saved ' + name + ' in this browser.'); } else { state.pose = before; syncUI(); }
+  if (writeSaved([...list, { id, name, j, spread, swing, wrist, soften, pad }])){ $('pose-name').value = ''; note('Saved ' + name + ' in this browser.'); $('pose').focus({ preventScroll:true }); } else { state.pose = before; syncUI(); }
 }
 function loadPose(p){
   const to = blankState();
@@ -482,14 +551,19 @@ function loadPose(p){
   applySkin(); applyPad(); note(''); goPose('saved:' + p.id, to);
 }
 function setupSaved(){
-  $('save-pose').addEventListener('submit', e => { e.preventDefault(); $('pose-name').blur(); savePose($('pose-name').value.trim()); });
-  $('saved').addEventListener('click', e => {
-    const b = e.target.closest('button'); if (!b) return;
-    const list = readSaved(), at = list.findIndex(p => p.id === b.dataset.id); if (at < 0){ saved = list; drawSaved(); return; }
-    if (b.className === 'load') loadPose(list[at]);
-    else { const [p] = list.splice(at, 1); if (writeSaved(list)){ removed = { p, at }; note('Deleted ' + p.name + '.', true); $('undo').focus(); } }
+  $('save-pose').addEventListener('submit', e => { e.preventDefault(); savePose($('pose-name').value.trim()); });
+  $('pose').addEventListener('change', e => {
+    const v = e.target.value; note('');
+    if (POSES[v]){ goPose(v); return; }
+    const p = readSaved().find(p => 'saved:' + p.id === v);
+    if (p) loadPose(p); else { saved = readSaved(); drawSaved(); }
   });
-  $('undo').addEventListener('click', () => { if (!removed) return; const list = readSaved(); list.splice(removed.at, 0, removed.p); if (writeSaved(list)){ note('Restored ' + removed.p.name + '.'); removed = null; } });
+  $('delete-pose').addEventListener('click', () => {
+    const list = readSaved(), at = list.findIndex(p => 'saved:' + p.id === state.pose); if (at < 0) return;
+    const [p] = list.splice(at, 1);
+    if (writeSaved(list)){ removed = { p, at }; note('Deleted ' + p.name + '.', true); $('undo').focus(); }
+  });
+  $('undo').addEventListener('click', () => { if (!removed) return; const list = readSaved(); list.splice(removed.at, 0, removed.p); if (writeSaved(list)){ if (state.pose === 'custom') loadPose(removed.p); note('Restored ' + removed.p.name + '.'); removed = null; $('pose').focus(); } });
   addEventListener('storage', e => { if (e.key === STORE || e.key === null){ saved = readSaved(); drawSaved(); } });
   saved = readSaved(); drawSaved();
 }
@@ -498,8 +572,7 @@ function setupSaved(){
 function start(saved){
   if (saved && saved.j && saved.spread && saved.wrist) state = Object.assign(blankState(), saved);   // older saves have no swing: the blank default stands
   buildControls(); syncUI();
-  $('presets').addEventListener('click', e => { const b = e.target.closest('button'); if (b) goPose(b.dataset.pose); });
-  setupSaved();
+  setupSaved(); setupExport();
   $('open-license').addEventListener('click', () => $('license').showModal());
   $('license').addEventListener('click', e => { if (e.target === e.currentTarget){ const r = e.currentTarget.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) e.currentTarget.close(); } });
   $('tog-bones').addEventListener('click', () => { state.bones = !state.bones; syncUI(); applyToggles(); });

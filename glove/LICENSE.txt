@@ -7,11 +7,12 @@ This license covers everything in this folder, including the 3D model in model.j
 
 You can:
 - Turn it, pose it and save your poses on tuesdayclark.com, for free.
+- Export an STL and 3D print it for yourself.
 - Look at how the page is made.
 
 Without our permission, you can't:
-- Sell the glove, or anything made from it.
-- Reproduce it. That covers copying, sharing, republishing and 3D printing, even if you change it.
+- Sell the glove, a print of it, or anything else made from it.
+- Reproduce it beyond prints for yourself. That covers copying, sharing or republishing the files, even if you change them.
 
 To ask for permission: https://www.linkedin.com/in/tuesclark/
 
