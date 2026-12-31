@@ -414,13 +414,15 @@ function applyPad(){
 
 // ---- 3D print export -------------------------------------------------------
 // Bakes the current pose (with the knuckle blend and thumb pad as set) into a binary STL in millimetres,
-// Z up, standing on the cuff. Height is the open hand's height, so changing the pose does not change the scale.
+// Z up, standing on the cuff. Height is the open hand's height as printed, so changing the pose does not change the scale.
 // With a flat base, the bottom 5% is sliced off on a plane and the cut is capped, which keeps the mesh closed.
+// The hand is scaled up to make up for that slice.
+const BASE_CUT = 0.05;
 let restHeight = 0;
 function buildSTL(){
   const geo = mesh.geometry, n = geo.attributes.position.count, ix = geo.index, v = new THREE.Vector3();
   scene.updateMatrixWorld(true); mesh.skeleton.update();
-  const k = state.print.h / restHeight, P = new Float64Array(n * 3);
+  const k = state.print.h / (restHeight * (state.print.flat ? 1 - BASE_CUT : 1)), P = new Float64Array(n * 3);
   let zmin = Infinity, zmax = -Infinity;
   for (let i = 0; i < n; i++){ mesh.getVertexPosition(i, v); mesh.localToWorld(v);
     P[i * 3] = v.x * k; P[i * 3 + 1] = -v.z * k; P[i * 3 + 2] = v.y * k;      // model Y-up to printer Z-up
@@ -431,7 +433,7 @@ function buildSTL(){
   let zc = zmin;
   if (!state.print.flat){ for (let t = 0; t < ix.count; t += 3) push(pt(ix.getX(t)), pt(ix.getX(t + 1)), pt(ix.getX(t + 2))); }
   else {
-    zc = zmin + 0.05 * (zmax - zmin);
+    zc = zmin + BASE_CUT * (zmax - zmin);
     for (let i = 0; i < n; i++) if (Math.abs(P[i * 3 + 2] - zc) < 1e-7){ zc += 1e-5; i = -1; }   // keep every vertex strictly off the plane
     const cutPts = new Map(), segs = [];   // one shared cut point per mesh edge, so neighbouring triangles meet exactly
     const cut = (a, b) => { const key = a < b ? a * n + b : b * n + a; let c = cutPts.get(key);
