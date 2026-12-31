@@ -27,7 +27,7 @@ button,input{font:inherit;color:inherit}
 <body>
 <style>
 .app{display:flex;flex-direction:column;height:100%}
-.stage{position:relative;flex:0 0 50%;min-height:240px;background:radial-gradient(120% 90% at 50% 35%,var(--stage-a),var(--stage-b));touch-action:none;overflow:hidden}
+.stage{position:relative;flex:0 0 50%;min-height:240px;background:radial-gradient(120% 90% at 50% 35%,var(--stage-a),var(--stage-b));touch-action:none;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 .stage canvas{display:block;width:100%;height:100%}
 .hud{position:absolute;left:16px;top:12px;right:16px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;pointer-events:none}
 .hud h1{margin:0;font:600 15px/1.2 var(--display);letter-spacing:.01em}
@@ -57,6 +57,18 @@ button,input{font:inherit;color:inherit}
 .panel{flex:1 1 auto;min-height:0;overflow-y:auto;background:var(--panel);border-top:1px solid var(--line);padding:14px 16px 28px}
 .presets{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .presets button{border:1px solid var(--line);background:transparent;border-radius:8px;padding:10px 6px;font:500 13px/1.1 var(--display);cursor:pointer}
+.save-pose{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:12px}
+.save-pose input{min-width:0;border:1px solid var(--line);background:transparent;border-radius:8px;padding:0 12px;height:44px;font:400 16px/1 var(--display)}
+.save-pose input::placeholder{color:var(--muted);opacity:1}
+.save-pose button{border:0;background:var(--ink);color:var(--panel);border-radius:8px;padding:0 16px;height:44px;font:600 14px/1 var(--display);cursor:pointer}
+.saved{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}.saved:empty{display:none}
+.saved li{display:grid;grid-template-columns:1fr 44px;border:1px solid var(--line);border-radius:8px}
+.saved li:has([aria-pressed="true"]){border-color:var(--accent)}
+.saved button{border:0;background:none;height:44px;cursor:pointer;font:500 13px/1.1 var(--display)}
+.saved .load{text-align:left;padding:0 12px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.saved .load[aria-pressed="true"]{color:var(--accent)}
+.saved .del{color:var(--muted);font-size:20px}.saved .del:hover{color:var(--ink)}
+.note{display:flex;align-items:center;gap:10px;margin:6px 0 0;font:400 13px/1.4 var(--display);color:var(--muted)}.note:has(#note-text:empty){display:none}
+.note button{border:0;background:none;padding:10px 4px;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer;color:var(--ink)}
 .presets button:hover{border-color:var(--muted)}
 .presets button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
 .group{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
@@ -83,7 +95,16 @@ details .row label{font:400 12px/1 var(--mono);color:var(--muted)}
       <button type="button" data-pose="point">Point</button>
       <button type="button" data-pose="spread">Spread</button>
       <button type="button" data-pose="thumbsup">Thumbs up</button>
+      <button type="button" data-pose="relaxed">Relaxed</button>
+      <button type="button" data-pose="peace">Peace</button>
+      <button type="button" data-pose="ok">OK</button>
+      <button type="button" data-pose="horns">Rock on</button>
+      <button type="button" data-pose="callme">Call me</button>
+      <button type="button" data-pose="gun">Finger gun</button>
     </div>
+    <form class="save-pose" id="save-pose"><input id="pose-name" type="text" maxlength="40" autocomplete="off" placeholder="Name (optional)" aria-label="Pose name"><button type="submit">Save pose</button></form>
+    <ul class="saved" id="saved" aria-label="Your saved poses"></ul>
+    <div class="note" role="status"><span id="note-text"></span><button type="button" id="undo" hidden>Undo</button></div>
     <div id="groups"></div>
     <p class="foot">Drag to orbit, pinch or scroll to zoom, two fingers or right-drag to pan. Deformation is plain linear skinning, the same as a game engine would show, so tight curls pinch slightly at the knuckles.</p>
   </div>
@@ -124,6 +145,12 @@ const POSES = {
   point:    { curl:{ ...curlAll(94, 85), index:0 }, spread:{} },
   spread:   { curl:curlAll(0),        spread:{ thumb:15, index:14, pinky:14 } },
   thumbsup: { curl:{ ...curlAll(94), thumb:0 }, spread:{ thumb:10 } },
+  relaxed:  { curl:{ thumb:18, index:16, middle:24, pinky:30 }, spread:{} },
+  peace:    { curl:{ thumb:85, index:0, middle:0, pinky:94 }, spread:{ index:12, middle:-8 } },
+  ok:       { curl:{ thumb:60, index:55, middle:8, pinky:4 }, spread:{ thumb:-5, index:-12, pinky:12 }, swing:{ thumb:10 } },
+  horns:    { curl:{ thumb:85, index:0, middle:94, pinky:0 }, spread:{ index:6, pinky:10 } },
+  callme:   { curl:{ thumb:0, index:94, middle:94, pinky:0 }, spread:{ thumb:20, pinky:18 } },
+  gun:      { curl:{ thumb:0, index:0, middle:94, pinky:94 }, spread:{ thumb:0 } },
 };
 
 // ---- State (plain JSON so it survives a page update) -----------------------
@@ -183,6 +210,7 @@ function syncUI(skipId){
   set('skin-soften', state.soften, '%');
   set('shape-pad', state.pad, '%');
   for (const b of $('presets').children) b.setAttribute('aria-pressed', String(b.dataset.pose === state.pose));
+  for (const b of $('saved').querySelectorAll('.load')) b.setAttribute('aria-pressed', String('saved:' + b.dataset.id === state.pose));
   $('tog-bones').setAttribute('aria-pressed', String(state.bones));
   $('tog-wire').setAttribute('aria-pressed', String(state.wire));
 }
@@ -374,8 +402,8 @@ function poseTarget(name){
   }
   return t;
 }
-function goPose(name){
-  const to = poseTarget(name), from = JSON.parse(JSON.stringify(state));
+function goPose(name, to = poseTarget(name)){
+  const from = JSON.parse(JSON.stringify(state));
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   state.pose = name;
   tween = { from, to, t0:performance.now(), dur: still ? 0 : 260 };
@@ -388,9 +416,60 @@ function tickTween(){
   for (const n in state.j) state.j[n] = mix(tween.from.j[n], tween.to.j[n]);
   for (const n in state.spread) state.spread[n] = mix(tween.from.spread[n], tween.to.spread[n]);
   for (const n in state.swing) state.swing[n] = mix(tween.from.swing[n], tween.to.swing[n]);
-  for (const n in state.wrist) state.wrist[n] = mix(tween.from.wrist[n], 0);
+  for (const n in state.wrist) state.wrist[n] = mix(tween.from.wrist[n], tween.to.wrist[n]);
   applyPose(); syncUI();
   if (k >= 1) tween = null;
+}
+
+// ---- Saved poses (kept in this browser's local storage) --------------------
+const STORE = 'glove-poses';
+let saved = [], removed = null;
+const num = (v, lo, hi, d) => typeof v === 'number' && isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d;
+function readSaved(){
+  try { const a = JSON.parse(localStorage.getItem(STORE)); return Array.isArray(a) ? a.filter(p => p && p.id && typeof p.name === 'string') : []; } catch { return []; }
+}
+function writeSaved(list){
+  try { localStorage.setItem(STORE, JSON.stringify(list)); } catch { note("Couldn't save. This browser is blocking storage for this site."); return false; }
+  saved = list; drawSaved(); return true;
+}
+function note(text, undo = false){ $('note-text').textContent = text; $('undo').hidden = !undo; }
+function drawSaved(){
+  $('saved').replaceChildren(...saved.map(p => {
+    const li = document.createElement('li'), load = document.createElement('button'), del = document.createElement('button');
+    load.type = del.type = 'button'; load.className = 'load'; del.className = 'del'; load.dataset.id = del.dataset.id = p.id;
+    load.textContent = p.name; del.textContent = '×'; del.setAttribute('aria-label', 'Delete ' + p.name);
+    li.append(load, del); return li;
+  }));
+  syncUI();
+}
+function savePose(name){
+  if (tween){ tween.dur = 0; tickTween(); }   // finish a move in progress, so what is saved is the pose that was picked
+  const list = readSaved();
+  if (!name){ let i = 1; while (list.some(p => p.name === 'Pose ' + i)) i++; name = 'Pose ' + i; }
+  const { j, spread, swing, wrist, soften, pad } = JSON.parse(JSON.stringify(state)), id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  const before = state.pose; state.pose = 'saved:' + id;
+  if (writeSaved([...list, { id, name, j, spread, swing, wrist, soften, pad }])){ $('pose-name').value = ''; note('Saved ' + name + ' in this browser.'); } else { state.pose = before; syncUI(); }
+}
+function loadPose(p){
+  const to = blankState();
+  for (const k in to.j) to.j[k] = num(p.j?.[k], -25, 100, 0);
+  for (const d of DIGITS) to.spread[d.id] = num(p.spread?.[d.id], ...d.spreadRange, 0);
+  to.swing.thumb = num(p.swing?.thumb, ...DIGITS[0].swingRange, 0);
+  for (const w of WRIST) to.wrist[w.key] = num(p.wrist?.[w.key], ...w.range, 0);
+  state.soften = num(p.soften, 0, 100, SOFTEN_DEFAULT); state.pad = num(p.pad, -30, 100, PAD_DEFAULT);
+  applySkin(); applyPad(); note(''); goPose('saved:' + p.id, to);
+}
+function setupSaved(){
+  $('save-pose').addEventListener('submit', e => { e.preventDefault(); $('pose-name').blur(); savePose($('pose-name').value.trim()); });
+  $('saved').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const list = readSaved(), at = list.findIndex(p => p.id === b.dataset.id); if (at < 0){ saved = list; drawSaved(); return; }
+    if (b.className === 'load') loadPose(list[at]);
+    else { const [p] = list.splice(at, 1); if (writeSaved(list)){ removed = { p, at }; note('Deleted ' + p.name + '.', true); $('undo').focus(); } }
+  });
+  $('undo').addEventListener('click', () => { if (!removed) return; const list = readSaved(); list.splice(removed.at, 0, removed.p); if (writeSaved(list)){ note('Restored ' + removed.p.name + '.'); removed = null; } });
+  addEventListener('storage', e => { if (e.key === STORE || e.key === null){ saved = readSaved(); drawSaved(); } });
+  saved = readSaved(); drawSaved();
 }
 
 // ---- Boot ------------------------------------------------------------------
@@ -398,6 +477,7 @@ function start(saved){
   if (saved && saved.j && saved.spread && saved.wrist) state = Object.assign(blankState(), saved);   // older saves have no swing: the blank default stands
   buildControls(); syncUI();
   $('presets').addEventListener('click', e => { const b = e.target.closest('button'); if (b) goPose(b.dataset.pose); });
+  setupSaved();
   $('tog-bones').addEventListener('click', () => { state.bones = !state.bones; syncUI(); applyToggles(); });
   $('tog-wire').addEventListener('click', () => { state.wire = !state.wire; syncUI(); applyToggles(); });
   $('btn-view').addEventListener('click', resetView);
