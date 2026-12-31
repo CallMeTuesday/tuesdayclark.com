@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Four-fingered glove | Tuesday Clark</title>
+<meta name="description" content="Turn a cartoon glove in 3D and pose each finger. Modeled by Iliya Mirochnik.">
+<link rel="canonical" href="https://www.tuesdayclark.com/glove/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23ff4d3d'/%3E%3Cpath d='M16 5v22' stroke='%230a0a0c' stroke-width='3'/%3E%3Crect x='7' y='9' width='18' height='8' rx='2' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: 3D stage on top (left on wide screens), scrolling control panel beside it. */
+:root{
+  --bg:#e9ecef; --panel:#f8f9fa; --ink:#14181d; --muted:#5a636e; --line:#d3d8de; --accent:#c9530f; --stage-a:#dfe3e8; --stage-b:#c9cfd6;
+  --display:"Archivo",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#121418;--panel:#1a1d22;--ink:#e8ebee;--muted:#939ca7;--line:#2b3038;--accent:#ff8a3d;--stage-a:#1d2127;--stage-b:#0e1013;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121418;--panel:#1a1d22;--ink:#e8ebee;--muted:#939ca7;--line:#2b3038;--accent:#ff8a3d;--stage-a:#1d2127;--stage-b:#0e1013;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:400 15px/1.4 var(--display)}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.app{display:flex;flex-direction:column;height:100%}
+.stage{position:relative;flex:0 0 50%;min-height:240px;background:radial-gradient(120% 90% at 50% 35%,var(--stage-a),var(--stage-b));touch-action:none;overflow:hidden}
+.stage canvas{display:block;width:100%;height:100%}
+.hud{position:absolute;left:16px;top:12px;right:16px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;pointer-events:none}
+.hud h1{margin:0;font:600 15px/1.2 var(--display);letter-spacing:.01em}
+.hud p{margin:2px 0 0;font:400 11px/1.3 var(--mono);color:var(--muted)}
+.hud .by{font:400 13px/1.3 var(--display)}.by a{pointer-events:auto;color:var(--ink);text-underline-offset:3px;display:inline-block;padding:4px 0}
+.home{pointer-events:auto;display:inline-block;margin-top:4px;padding:6px 0;font:500 13px/1.3 var(--display);text-underline-offset:3px;color:inherit}
+.toggles{display:flex;gap:6px;pointer-events:auto}
+.chip{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:6px 11px;font:500 12px/1 var(--display);cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.msg{position:absolute;inset:auto 16px 12px 16px;font:400 12px/1.3 var(--mono);color:var(--muted);pointer-events:none}
+@media (min-width:860px){.app{flex-direction:row}.stage{flex:1 1 auto}.panel{flex:0 0 380px;border-left:1px solid var(--line);border-top:0}}
+</style>
+<div class="app">
+  <div class="stage" id="stage">
+    <div class="hud">
+      <div><h1>Four-fingered glove</h1><p class="by">Modeled by <a href="https://www.iliyamirochnik.com">Iliya Mirochnik</a></p><a class="home" href="/">Tuesday Clark</a></div>
+      <div class="toggles">
+        <button class="chip" id="tog-bones" aria-pressed="true" type="button">Bones</button>
+        <button class="chip" id="tog-wire" aria-pressed="false" type="button">Wire</button>
+        <button class="chip" id="btn-view" type="button">Reset</button>
+      </div>
+    </div>
+    <div class="msg" id="msg">Loading model…</div>
+  </div>
+
+<style>
+.panel{flex:1 1 auto;min-height:0;overflow-y:auto;background:var(--panel);border-top:1px solid var(--line);padding:14px 16px 28px}
+.presets{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.presets button{border:1px solid var(--line);background:transparent;border-radius:8px;padding:10px 6px;font:500 13px/1.1 var(--display);cursor:pointer}
+.presets button:hover{border-color:var(--muted)}
+.presets button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+.group{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
+.group h2{margin:0 0 6px;font:600 12px/1 var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.row{display:grid;grid-template-columns:58px 1fr 46px;align-items:center;gap:10px;min-height:36px}
+.row label{font:400 13px/1.1 var(--display)}
+.row output{font:400 12px/1 var(--mono);font-variant-numeric:tabular-nums;text-align:right;color:var(--muted)}
+input[type=range]{width:100%;min-width:0;accent-color:var(--accent);height:28px;margin:0}
+details{margin:2px 0 0}
+summary{cursor:pointer;font:400 12px/1 var(--mono);color:var(--muted);padding:6px 0;width:max-content}
+details .row label{font:400 12px/1 var(--mono);color:var(--muted)}
+.check{display:flex;align-items:center;gap:10px;min-height:36px;font:400 13px/1.2 var(--display)}
+.check input{width:18px;height:18px;margin:0;accent-color:var(--accent)}
+.save{width:100%;margin-top:8px;border:1px solid var(--accent);background:var(--accent);color:var(--panel);border-radius:8px;padding:12px;font:600 14px/1 var(--display);cursor:pointer}
+.save[disabled]{opacity:.45;cursor:default}
+.status{margin:8px 0 0;min-height:1.4em;font:400 12px/1.4 var(--mono);color:var(--muted)}
+.foot{margin-top:16px;font:400 12px/1.5 var(--display);color:var(--muted);max-width:60ch}
+</style>
+  <div class="panel">
+    <div class="presets" id="presets" role="group" aria-label="Preset poses">
+      <button type="button" data-pose="rest">Rest</button>
+      <button type="button" data-pose="half">Half curl</button>
+      <button type="button" data-pose="fist">Fist</button>
+      <button type="button" data-pose="point">Point</button>
+      <button type="button" data-pose="spread">Spread</button>
+      <button type="button" data-pose="thumbsup">Thumbs up</button>
+    </div>
+    <div id="groups"></div>
+    <p class="foot">Drag to orbit, pinch or scroll to zoom, two fingers or right-drag to pan. Deformation is plain linear skinning, the same as a game engine would show, so tight curls pinch slightly at the knuckles.</p>
+  </div>
+</div>
+
+<script src="model.js"></script>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+// ---- Rig description -------------------------------------------------------
+// Convention baked into the rig: negative local X curls toward the palm, local Z spreads the fingers.
+// The thumb's base is different: its spread and swing turn about axes fixed to the hand (see thumbAxes),
+// spread within the plane of the palm, swing out in front of the palm and back.
+const DIGITS = [
+  { id:'thumb',  label:'Thumb',  max:[35,45,50], spreadSign: 1, spreadRange:[-25,35], swingRange:[-30,70] },
+  { id:'index',  label:'Index',  max:[85,90,65], spreadSign:-1, spreadRange:[-12,25] },
+  { id:'middle', label:'Middle', max:[85,90,65], spreadSign: 1, spreadRange:[-15,15] },
+  { id:'pinky',  label:'Pinky',  max:[85,90,65], spreadSign: 1, spreadRange:[-12,25] },
+];
+const JOINTS = ['01','02','03'];
+const PAD_DEFAULT = 40, PAD_MAX = 0.0028;   // thumb pad: 100% pushes the pad out 2.8 mm on this 37 mm hand
+const SOFTEN_DEFAULT = 50, SOFTEN_STEPS = 160;   // knuckle blend: 0 = weights as rigged, 100 = SOFTEN_STEPS smoothing passes
+const WRIST = [
+  { key:'bend',  label:'Bend',  range:[-70,70] },
+  { key:'side',  label:'Side',  range:[-40,40] },
+  { key:'twist', label:'Twist', range:[-90,90] },
+];
+const curlAll = (p, tp = p) => Object.fromEntries(DIGITS.map(d => [d.id, d.id === 'thumb' ? tp : p]));
+const POSES = {
+  rest:     { curl:curlAll(0),        spread:{} },
+  half:     { curl:curlAll(48, 50),   spread:{} },
+  fist:     { curl:curlAll(94, 78),   spread:{} },
+  point:    { curl:{ ...curlAll(94, 85), index:0 }, spread:{} },
+  spread:   { curl:curlAll(0),        spread:{ thumb:15, index:14, pinky:14 } },
+  thumbsup: { curl:{ ...curlAll(94), thumb:0 }, spread:{ thumb:10 } },
+};
+
+// ---- State (plain JSON so it survives a page update) -----------------------
+function blankState(){
+  const s = { j:{}, spread:{}, swing:{ thumb:0 }, soften:SOFTEN_DEFAULT, pad:PAD_DEFAULT, print:{ h:80, flat:true }, wrist:{ bend:0, side:0, twist:0 }, bones:true, wire:false, pose:'rest' };
+  for (const d of DIGITS){ s.spread[d.id] = 0; for (const j of JOINTS) s.j[d.id + '_' + j] = 0; }
+  return s;
+}
+let state = blankState();
+const $ = id => document.getElementById(id);
+const rad = THREE.MathUtils.degToRad;
+
+// ---- Controls --------------------------------------------------------------
+function row(id, label, min, max, value){
+  return `<div class="row"><label for="${id}">${label}</label><input type="range" id="${id}" min="${min}" max="${max}" step="1" value="${value}"><output id="${id}-out" for="${id}"></output></div>`;
+}
+function buildControls(){
+  let h = `<section class="group"><h2>Knuckles</h2>` + row('skin-soften', 'Soften', 0, 100, SOFTEN_DEFAULT) + `</section>`
+    + `<section class="group"><h2>Thumb pad</h2>` + row('shape-pad', 'Size', -30, 100, PAD_DEFAULT) + `</section>`;
+  for (const d of DIGITS){
+    h += `<section class="group"><h2>${d.label}</h2>`
+      + row(`curl-${d.id}`, 'Curl', 0, 100, 0)
+      + row(`spread-${d.id}`, 'Spread', d.spreadRange[0], d.spreadRange[1], 0)
+      + (d.swingRange ? row(`swing-${d.id}`, 'Swing', d.swingRange[0], d.swingRange[1], 0) : '')
+      + `<details><summary>Joints</summary>`
+      + JOINTS.map(j => row(`j-${d.id}_${j}`, `${d.id}_${j}`, -25, 100, 0)).join('')
+      + `</details></section>`;
+  }
+  h += `<section class="group"><h2>Wrist</h2>` + WRIST.map(w => row(`wrist-${w.key}`, w.label, w.range[0], w.range[1], 0)).join('') + `</section>`;
+  $('groups').innerHTML = h;
+  $('groups').addEventListener('input', e => {
+    const [kind, key] = e.target.id.split(/-(.+)/); const v = +e.target.value;
+    if (kind === 'curl'){ const d = DIGITS.find(x => x.id === key); JOINTS.forEach((j, i) => state.j[key + '_' + j] = Math.round(d.max[i] * v / 100)); }
+    else if (kind === 'spread') state.spread[key] = v;
+    else if (kind === 'swing') state.swing[key] = v;
+    else if (kind === 'j') state.j[key] = v;
+    else if (kind === 'wrist') state.wrist[key] = v;
+    else if (kind === 'shape'){ state.pad = v; syncUI(e.target.id); applyPad(); return; }
+    else if (kind === 'skin'){ state.soften = v; syncUI(e.target.id); applySkin(); return; }
+    state.pose = null; syncUI(e.target.id); applyPose();
+  });
+}
+function digitCurlPct(d){ // average of the three joints against their maxima
+  return Math.round(JOINTS.reduce((a, j, i) => a + state.j[d.id + '_' + j] / d.max[i], 0) / 3 * 100);
+}
+function syncUI(skipId){
+  const set = (id, v, unit) => { const el = $(id); if (id !== skipId) el.value = v; $(id + '-out').textContent = v + unit; };
+  for (const d of DIGITS){
+    const pct = Math.max(0, Math.min(100, digitCurlPct(d)));
+    if (`curl-${d.id}` !== skipId) $(`curl-${d.id}`).value = pct;
+    $(`curl-${d.id}-out`).textContent = (skipId === `curl-${d.id}` ? $(`curl-${d.id}`).value : pct) + '%';
+    set(`spread-${d.id}`, state.spread[d.id], '°');
+    if (d.swingRange) set(`swing-${d.id}`, state.swing[d.id], '°');
+    for (const j of JOINTS) set(`j-${d.id}_${j}`, state.j[d.id + '_' + j], '°');
+  }
+  for (const w of WRIST) set(`wrist-${w.key}`, state.wrist[w.key], '°');
+  set('skin-soften', state.soften, '%');
+  set('shape-pad', state.pad, '%');
+  for (const b of $('presets').children) b.setAttribute('aria-pressed', String(b.dataset.pose === state.pose));
+  $('tog-bones').setAttribute('aria-pressed', String(state.bones));
+  $('tog-wire').setAttribute('aria-pressed', String(state.wire));
+}
+
+// ---- Scene -----------------------------------------------------------------
+const stage = $('stage');
+let renderer, scene, camera, orbit, helper, mesh, bones = {}, home = null, needsRender = true;
+const eul = new THREE.Euler(0, 0, 0, 'ZYX'), q = new THREE.Quaternion();
+function setBone(name, x, y, z){
+  const b = bones[name]; if (!b) return;
+  eul.set(rad(x), rad(y), rad(z)); q.setFromEuler(eul);
+  b.quaternion.copy(b.userData.rest).multiply(q);
+}
+// Thumb base axes, worked out from the rest pose and stored in thumb_01's own rest frame.
+// With the model at rest the palm faces +Z and the fingers point +Y.
+let thumbAxes = null;
+function findThumbAxes(){
+  const b = bones.thumb_01; if (!b) return;
+  const qw = b.getWorldQuaternion(new THREE.Quaternion()), inv = qw.clone().invert();
+  const dir = new THREE.Vector3(0, 1, 0).applyQuaternion(qw), palm = new THREE.Vector3(0, 0, 1), up = new THREE.Vector3(0, 1, 0);
+  const swing = dir.clone().cross(palm).normalize();                 // positive turns the thumb out in front of the palm
+  const spread = palm.clone(); if (spread.clone().cross(dir).dot(up) > 0) spread.negate();   // positive opens it away from the index
+  thumbAxes = { swing:swing.applyQuaternion(inv), spread:spread.applyQuaternion(inv) };
+}
+const qa = new THREE.Quaternion(), qb = new THREE.Quaternion();
+function applyPose(){
+  for (const d of DIGITS) JOINTS.forEach((j, i) => {
+    const name = d.id + '_' + j, curl = -state.j[name];
+    if (i === 0 && d.swingRange && thumbAxes && bones[name]){
+      qa.setFromAxisAngle(thumbAxes.swing, rad(state.swing[d.id]));
+      qb.setFromAxisAngle(thumbAxes.spread, rad(state.spread[d.id]));
+      eul.set(rad(curl), 0, 0); q.setFromEuler(eul);
+      bones[name].quaternion.copy(bones[name].userData.rest).multiply(qa).multiply(qb).multiply(q);   // spread, then swing, both hand-fixed; curl on top
+    } else setBone(name, curl, 0, i === 0 ? d.spreadSign * state.spread[d.id] : 0);
+  });
+  setBone('hand', -state.wrist.bend, state.wrist.twist, state.wrist.side);
+  needsRender = true;
+}
+function themeColors(){
+  const cs = getComputedStyle(document.documentElement);
+  return { accent: cs.getPropertyValue('--accent').trim() };
+}
+function init(){
+  renderer = new THREE.WebGLRenderer({ antialias:true, alpha:true, preserveDrawingBuffer:true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+  stage.prepend(renderer.domElement);
+  scene = new THREE.Scene();
+  camera = new THREE.PerspectiveCamera(32, 1, 0.001, 10);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8f99, 1.15));
+  const key = new THREE.DirectionalLight(0xffffff, 1.7); key.position.set(0.6, 0.9, 1.2); scene.add(key);
+  const rim = new THREE.DirectionalLight(0xffffff, 0.6); rim.position.set(-1, 0.3, -0.8); scene.add(rim);
+  orbit = new OrbitControls(camera, renderer.domElement);
+  orbit.enableDamping = true; orbit.dampingFactor = 0.12;
+  orbit.addEventListener('change', () => needsRender = true);
+
+  const bin = Uint8Array.from(atob(window.HAND_GLB), c => c.charCodeAt(0));
+  new GLTFLoader().parse(bin.buffer, '', gltf => {
+    const root = gltf.scene; scene.add(root);
+    root.traverse(o => {
+      if (o.isBone){ bones[o.name] = o; o.userData.rest = o.quaternion.clone(); }
+      if (o.isSkinnedMesh){ mesh = o; o.frustumCulled = false; o.material = new THREE.MeshStandardMaterial({ color:0xf3f3f5, roughness:0.72, metalness:0 }); }
+    });
+    helper = new THREE.SkeletonHelper(root);
+    helper.material.depthTest = false; helper.material.transparent = true; helper.renderOrder = 2;
+    helper.material.vertexColors = false; helper.material.color = new THREE.Color(themeColors().accent);
+    scene.add(helper);
+    // Fit from skinned vertex positions: Box3.setFromObject is unreliable for a skinned mesh before its first render.
+    scene.updateMatrixWorld(true); mesh.skeleton.update();
+    const box = new THREE.Box3(), v = new THREE.Vector3(), pos = mesh.geometry.attributes.position;
+    for (let i = 0; i < pos.count; i++){ mesh.getVertexPosition(i, v); box.expandByPoint(mesh.localToWorld(v)); }
+    const sph = box.getBoundingSphere(new THREE.Sphere());
+    camera.near = sph.radius / 100; camera.far = sph.radius * 100;
+    restHeight = box.max.y - box.min.y;
+    home = { target:sph.center.clone(), dir:new THREE.Vector3(-0.55, 0.28, 1).normalize(), radius:sph.radius };
+    findThumbAxes(); prepareSkin(); applySkin(); preparePad(); applyPad(); resetView(); applyToggles(); applyPose();
+    const missing = DIGITS.flatMap(d => JOINTS.map(j => d.id + '_' + j)).concat('hand').filter(n => !bones[n]);
+    $('msg').textContent = missing.length ? 'Missing bones: ' + missing.join(', ') : '';
+  }, err => { $('msg').textContent = 'The model could not be read: ' + (err && err.message || err); });
+
+  new ResizeObserver(resize).observe(stage); resize();
+  renderer.setAnimationLoop(() => { orbit.update(); tickTween(); if (needsRender){ renderer.render(scene, camera); needsRender = false; } });
+}
+function resize(){
+  const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return;
+  renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); renderer.render(scene, camera); needsRender = true;
+}
+function resetView(){
+  if (!home) return;
+  const vf = rad(camera.fov) / 2, hf = Math.atan(Math.tan(vf) * camera.aspect);
+  const dist = home.radius / Math.sin(Math.min(vf, hf)) * 0.82;   // fit the bounding sphere in the narrower direction
+  camera.position.copy(home.target).addScaledVector(home.dir, dist); orbit.target.copy(home.target); orbit.update(); needsRender = true;
+}
+function applyToggles(){ if (helper) helper.visible = state.bones; if (mesh) mesh.material.wireframe = state.wire; needsRender = true; }
+
+// ---- Knuckle blend ---------------------------------------------------------
+// Widens the hand-to-finger weight transition across the three finger knuckles, on the fly.
+// Each vertex's weights are split into h (share on the hand bone) and g (how the rest is divided
+// among the digit bones). Only h is smoothed over the mesh, so the knuckle bend spreads over more
+// of the palm and finger without leaking one finger's weights into its neighbor. The thumb is left alone.
+let skin = null;
+function prepareSkin(){
+  const geo = mesh.geometry, n = geo.attributes.position.count, sb = mesh.skeleton.bones, nb = sb.length;
+  const si = geo.attributes.skinIndex, sw = geo.attributes.skinWeight, W = new Float32Array(n * nb);
+  for (let v = 0; v < n; v++){ let t = 0; for (let k = 0; k < 4; k++) t += sw.getComponent(v, k); for (let k = 0; k < 4; k++) W[v * nb + si.getComponent(v, k)] += sw.getComponent(v, k) / (t || 1); }
+  const iHand = sb.findIndex(b => b.name === 'hand'), isThumb = sb.map(b => b.name.startsWith('thumb'));
+  // neighbors from the triangle index
+  const nbr = Array.from({ length:n }, () => new Set()), ix = geo.index;
+  for (let i = 0; i < ix.count; i += 3){ const a = ix.getX(i), b = ix.getX(i + 1), c = ix.getX(i + 2); nbr[a].add(b).add(c); nbr[b].add(a).add(c); nbr[c].add(a).add(b); }
+  const N = nbr.map(x => Uint32Array.from(x));
+  // g: digit distribution, taken where a vertex has a real digit share and spread outward into the pure-palm area
+  const g = new Float32Array(n * nb), known = new Uint8Array(n);
+  for (let v = 0; v < n; v++){ const rest = 1 - W[v * nb + iHand]; if (rest > 0.05){ known[v] = 1; for (let b = 0; b < nb; b++) if (b !== iHand) g[v * nb + b] = W[v * nb + b] / rest; } }
+  const fixed = Uint8Array.from(known);
+  for (let pass = 0; pass < 120; pass++){
+    const g2 = g.slice(), k2 = known.slice();
+    for (let v = 0; v < n; v++){ if (fixed[v]) continue; let c = 0; const acc = new Float32Array(nb);
+      for (const u of N[v]) if (known[u]){ c++; for (let b = 0; b < nb; b++) acc[b] += g[u * nb + b]; }
+      if (c){ k2[v] = 1; for (let b = 0; b < nb; b++) g2[v * nb + b] = acc[b] / c; } }
+    g.set(g2); known.set(k2);
+  }
+  const movable = new Uint8Array(n);
+  for (let v = 0; v < n; v++){ let t = 0, all = 0; for (let b = 0; b < nb; b++){ all += g[v * nb + b]; if (isThumb[b]) t += g[v * nb + b]; } movable[v] = known[v] && all > 0 && t / all < 0.5 ? 1 : 0; for (let b = 0; b < nb; b++) g[v * nb + b] /= (all || 1); }
+  // h after 0..SOFTEN_STEPS smoothing passes
+  const levels = [new Float32Array(n)]; for (let v = 0; v < n; v++) levels[0][v] = W[v * nb + iHand];
+  for (let s = 1; s <= SOFTEN_STEPS; s++){ const p = levels[s - 1], h = p.slice();
+    for (let v = 0; v < n; v++){ if (!movable[v]) continue; let a = 0; for (const u of N[v]) a += p[u]; h[v] = 0.5 * p[v] + 0.5 * a / N[v].length; }
+    levels.push(h); }
+  geo.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(new Uint16Array(n * 4), 4));
+  geo.setAttribute('skinWeight', new THREE.Float32BufferAttribute(new Float32Array(n * 4), 4));
+  skin = { n, nb, iHand, g, levels, W, movable };
+}
+function applySkin(){
+  if (!skin) return;
+  const { n, nb, iHand, g, levels, W, movable } = skin, t = Math.max(0, Math.min(1, state.soften / 100)) * SOFTEN_STEPS;
+  const lo = Math.floor(t), hi = Math.min(SOFTEN_STEPS, lo + 1), fr = t - lo;
+  const si = mesh.geometry.attributes.skinIndex, sw = mesh.geometry.attributes.skinWeight, row = new Float32Array(nb);
+  for (let v = 0; v < n; v++){
+    if (movable[v]){ const h = levels[lo][v] * (1 - fr) + levels[hi][v] * fr; for (let b = 0; b < nb; b++) row[b] = (1 - h) * g[v * nb + b]; row[iHand] = h; }
+    else for (let b = 0; b < nb; b++) row[b] = W[v * nb + b];
+    let sum = 0; const pick = [0, 0, 0, 0], val = [0, 0, 0, 0];   // four strongest bones
+    for (let k = 0; k < 4; k++){ let best = -1, bv = 0; for (let b = 0; b < nb; b++) if (row[b] > bv){ bv = row[b]; best = b; } if (best < 0) break; pick[k] = best; val[k] = bv; row[best] = 0; sum += bv; }
+    si.setXYZW(v, pick[0], pick[1], pick[2], pick[3]); sw.setXYZW(v, val[0] / sum, val[1] / sum, val[2] / sum, val[3] / sum);
+  }
+  si.needsUpdate = true; sw.needsUpdate = true; needsRender = true;
+}
+
+// ---- Thumb pad -------------------------------------------------------------
+// Swells (or flattens) the pad at the base of the thumb on the palm side by moving rest-pose vertices.
+// The pad is an ellipse on the palm running from the wrist toward the thumb knuckle, with a smooth
+// falloff to its edge, and only palm-facing surface moves. Skin weights are untouched, so the pad
+// still follows the thumb and hand bones as before.
+// Positions are in the model's rest space in metres: +X toward the pinky, +Y up the fingers, +Z out of the palm.
+const PAD = { cx:-0.0030, cy:-0.0022, ux:-0.70, uy:0.72, along:0.0075, across:0.0050 };
+let pad = null;
+function preparePad(){
+  const geo = mesh.geometry, P = geo.attributes.position, Nn = geo.attributes.normal, n = P.count;
+  const base = Float32Array.from(P.array), baseN = Float32Array.from(Nn.array), w = new Float32Array(n), dir = new Float32Array(n * 3);
+  let count = 0;
+  for (let v = 0; v < n; v++){
+    const x = P.getX(v) - PAD.cx, y = P.getY(v) - PAD.cy, nz = Nn.getZ(v);
+    const a = (x * PAD.ux + y * PAD.uy) / PAD.along, b = (x * PAD.uy - y * PAD.ux) / PAD.across, r2 = a * a + b * b;
+    if (r2 >= 1 || nz <= 0.15) continue;
+    const fall = (1 - r2) * (1 - r2), facing = Math.min(1, (nz - 0.15) / 0.45);
+    w[v] = fall * facing * facing * (3 - 2 * facing); count++;
+    const dx = 0.4 * Nn.getX(v), dy = 0.4 * Nn.getY(v), dz = 0.6 + 0.4 * nz, len = Math.hypot(dx, dy, dz);   // mostly straight out of the palm
+    dir[v * 3] = dx / len; dir[v * 3 + 1] = dy / len; dir[v * 3 + 2] = dz / len;
+  }
+  pad = { base, baseN, w, dir, n, count };
+}
+function applyPad(){
+  if (!pad) return;
+  const geo = mesh.geometry, P = geo.attributes.position, amt = state.pad / 100 * PAD_MAX;
+  for (let v = 0; v < pad.n; v++){ const k = pad.w[v] * amt; P.setXYZ(v, pad.base[v * 3] + pad.dir[v * 3] * k, pad.base[v * 3 + 1] + pad.dir[v * 3 + 1] * k, pad.base[v * 3 + 2] + pad.dir[v * 3 + 2] * k); }
+  P.needsUpdate = true;
+  if (state.pad === 0){ geo.attributes.normal.array.set(pad.baseN); geo.attributes.normal.needsUpdate = true; } else geo.computeVertexNormals();
+  needsRender = true;
+}
+
+let restHeight = 0;
+
+// ---- Presets (short tween between poses) -----------------------------------
+let tween = null;
+function poseTarget(name){
+  const p = POSES[name], t = blankState();
+  for (const d of DIGITS){
+    JOINTS.forEach((j, i) => t.j[d.id + '_' + j] = Math.round(d.max[i] * (p.curl[d.id] || 0) / 100));
+    t.spread[d.id] = p.spread[d.id] || 0;
+    if (d.swingRange) t.swing[d.id] = (p.swing && p.swing[d.id]) || 0;
+  }
+  return t;
+}
+function goPose(name){
+  const to = poseTarget(name), from = JSON.parse(JSON.stringify(state));
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  state.pose = name;
+  tween = { from, to, t0:performance.now(), dur: still ? 0 : 260 };
+  syncUI();
+}
+function tickTween(){
+  if (!tween) return;
+  const k = tween.dur ? Math.min(1, (performance.now() - tween.t0) / tween.dur) : 1, e = k * k * (3 - 2 * k);
+  const mix = (a, b) => Math.round(a + (b - a) * e);
+  for (const n in state.j) state.j[n] = mix(tween.from.j[n], tween.to.j[n]);
+  for (const n in state.spread) state.spread[n] = mix(tween.from.spread[n], tween.to.spread[n]);
+  for (const n in state.swing) state.swing[n] = mix(tween.from.swing[n], tween.to.swing[n]);
+  for (const n in state.wrist) state.wrist[n] = mix(tween.from.wrist[n], 0);
+  applyPose(); syncUI();
+  if (k >= 1) tween = null;
+}
+
+// ---- Boot ------------------------------------------------------------------
+function start(saved){
+  if (saved && saved.j && saved.spread && saved.wrist) state = Object.assign(blankState(), saved);   // older saves have no swing: the blank default stands
+  buildControls(); syncUI();
+  $('presets').addEventListener('click', e => { const b = e.target.closest('button'); if (b) goPose(b.dataset.pose); });
+  $('tog-bones').addEventListener('click', () => { state.bones = !state.bones; syncUI(); applyToggles(); });
+  $('tog-wire').addEventListener('click', () => { state.wire = !state.wire; syncUI(); applyToggles(); });
+  $('btn-view').addEventListener('click', resetView);
+  try { init(); } catch (err) { $('msg').textContent = '3D view could not start: ' + err.message; }
+}
+start(null);
+</script>
+</body>
+</html>
