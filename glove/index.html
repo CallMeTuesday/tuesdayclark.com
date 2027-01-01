@@ -298,6 +298,7 @@ function init(){
     });
     helper = new THREE.SkeletonHelper(root);
     helper.material.depthTest = false; helper.material.transparent = true; helper.renderOrder = 2;
+    helper.frustumCulled = false;   // its bounds are measured once, in whatever pose it is first shown
     helper.material.vertexColors = false; helper.material.color = new THREE.Color(themeColors().accent);
     scene.add(helper);
     // Fit from skinned vertex positions: Box3.setFromObject is unreliable for a skinned mesh before its first render.
