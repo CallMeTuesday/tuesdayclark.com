@@ -54,7 +54,7 @@ button,input{font:inherit;color:inherit}
     <div class="hud">
       <div><h1>Four-fingered glove</h1><p class="by">Modeled by <a href="https://www.iliyamirochnik.com">Iliya Mirochnik</a></p></div>
       <div class="toggles">
-        <button class="chip" id="tog-bones" aria-pressed="true" type="button">Bones</button>
+        <button class="chip" id="tog-bones" aria-pressed="false" type="button">Bones</button>
         <button class="chip" id="tog-wire" aria-pressed="false" type="button">Wire</button>
         <button class="chip" id="btn-view" type="button">Reset</button>
       </div>
@@ -167,7 +167,7 @@ const POSES = {
 
 // ---- State (plain JSON so it survives a page update) -----------------------
 function blankState(){
-  const s = { j:{}, spread:{}, swing:{ thumb:0 }, soften:SOFTEN_DEFAULT, pad:PAD_DEFAULT, print:{ h:80, flat:true }, wrist:{ bend:0, side:0, twist:0 }, bones:true, wire:false, pose:'rest' };
+  const s = { j:{}, spread:{}, swing:{ thumb:0 }, soften:SOFTEN_DEFAULT, pad:PAD_DEFAULT, print:{ h:80, flat:true }, wrist:{ bend:0, side:0, twist:0 }, bones:false, wire:false, pose:'rest' };
   for (const d of DIGITS){ s.spread[d.id] = 0; for (const j of JOINTS) s.j[d.id + '_' + j] = 0; }
   return s;
 }
