@@ -117,7 +117,7 @@ details:not(.print) .row label{font:400 12px/1 var(--mono);color:var(--muted)}
     </div>
     <div class="note" role="status"><span id="note-text"></span><button type="button" class="textbtn" id="undo" hidden>Undo</button></div>
     <div id="groups"></div>
-    <p class="foot">Drag to turn the glove any way, pinch or scroll to zoom, two fingers or right-drag to pan. Reset stands it back up. Deformation is plain linear skinning, the same as a game engine would show, so tight curls pinch slightly at the knuckles.</p>
+    <p class="foot">Touch: one finger rotates; two fingers pan, pinch to zoom and twist to roll. Mouse: drag to rotate, scroll to zoom, right-drag to pan. Reset stands it back up. Deformation is plain linear skinning, the same as a game engine would show, so tight curls pinch slightly at the knuckles.</p>
   </div>
   <form class="save-pose" id="save-pose" hidden><button type="submit" aria-haspopup="dialog">Save pose</button></form>
   </div>
@@ -145,7 +145,7 @@ details:not(.print) .row label{font:400 12px/1 var(--mono);color:var(--muted)}
 </script>
 <script type="module">
 import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { ArcballControls } from 'three/addons/controls/ArcballControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 // ---- Rig description -------------------------------------------------------
@@ -302,9 +302,9 @@ function init(){
   scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8f99, 1.15));
   const key = new THREE.DirectionalLight(0xffffff, 1.7); key.position.set(0.6, 0.9, 1.2); scene.add(key);
   const rim = new THREE.DirectionalLight(0xffffff, 0.6); rim.position.set(-1, 0.3, -0.8); scene.add(rim);
-  orbit = new OrbitControls(camera, renderer.domElement);
-  orbit.enableDamping = true; orbit.dampingFactor = 0.12;
-  orbit.enableRotate = false; setupTurn(renderer.domElement);   // orbit keeps zoom and pan
+  orbit = new ArcballControls(camera, renderer.domElement);   // three.js's own: one finger rotates; two pan, pinch to zoom and twist to roll
+  orbit.minFov = orbit.maxFov = camera.fov;   // its three-finger and Shift-scroll lens change would only distort the glove
+  orbit.enableAnimations = !matchMedia('(prefers-reduced-motion:reduce)').matches;
   orbit.addEventListener('change', () => needsRender = true);
 
   const bin = Uint8Array.from(atob(window.HAND_GLB), c => c.charCodeAt(0));
@@ -334,43 +334,18 @@ function init(){
   }, err => { $('msg').textContent = 'The model could not be read: ' + (err && err.message || err); });
 
   new ResizeObserver(resize).observe(stage); resize();
-  renderer.setAnimationLoop(() => { tickTurn(); orbit.update(); tickTween(); if (needsRender){ renderer.render(scene, camera); needsRender = false; } });
+  renderer.setAnimationLoop(() => { tickTween(); if (needsRender){ renderer.render(scene, camera); needsRender = false; } });
 }
 function resize(){
   const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return;
   renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); renderer.render(scene, camera); needsRender = true;
 }
-// Turning: a drag turns the glove the way it moves on screen, from any angle. OrbitControls can't: it always spins around the upright axis.
-const turn = { x:0, y:0 };   // drag still to apply, in radians; eased out like the zoom and pan
-function setupTurn(el){
-  const down = new Set(); let id = null, x = 0, y = 0;
-  el.addEventListener('pointerdown', e => {
-    down.add(e.pointerId);
-    id = down.size === 1 && e.button === 0 && !(e.ctrlKey || e.metaKey || e.shiftKey) ? e.pointerId : null;   // a second finger, or a modified drag, pans
-    x = e.clientX; y = e.clientY;
-  });
-  el.addEventListener('pointermove', e => {
-    if (e.pointerId !== id) return;
-    const k = 2 * Math.PI / el.clientHeight;
-    turn.x += (e.clientX - x) * k; turn.y += (e.clientY - y) * k; x = e.clientX; y = e.clientY;
-  });
-  const up = e => { down.delete(e.pointerId); if (e.pointerId === id) id = null; };
-  el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
-}
-function tickTurn(){
-  const len = Math.hypot(turn.x, turn.y); if (!len) return;
-  const f = len < 1e-4 ? 1 : orbit.dampingFactor;
-  const axis = new THREE.Vector3(turn.y / len, turn.x / len, 0).applyQuaternion(camera.quaternion);
-  const q = new THREE.Quaternion().setFromAxisAngle(axis, -len * f);
-  camera.up.set(0, 1, 0).applyQuaternion(camera.quaternion).applyQuaternion(q);
-  camera.position.sub(orbit.target).applyQuaternion(q).add(orbit.target);
-  turn.x *= 1 - f; turn.y *= 1 - f;
-}
 function resetView(){
   if (!home) return;
+  const { near, far } = camera; orbit.reset(); camera.near = near; camera.far = far;   // stops a spin still coasting, and keeps the clipping range it would put back
   const vf = rad(camera.fov) / 2, hf = Math.atan(Math.tan(vf) * camera.aspect);
   const dist = home.radius / Math.sin(Math.min(vf, hf)) * 0.82;   // fit the bounding sphere in the narrower direction
-  camera.position.copy(home.target).addScaledVector(home.dir, dist); orbit.target.copy(home.target); camera.up.set(0, 1, 0); turn.x = turn.y = 0; orbit.update(); needsRender = true;
+  camera.position.copy(home.target).addScaledVector(home.dir, dist); orbit.target.copy(home.target); camera.up.set(0, 1, 0); orbit.setCamera(camera); orbit.update(); needsRender = true;
 }
 function applyToggles(){ if (helper) helper.visible = state.bones; if (mesh) mesh.material.wireframe = state.wire; needsRender = true; }
 
