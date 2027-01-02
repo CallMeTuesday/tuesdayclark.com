@@ -46,6 +46,14 @@ button,input{font:inherit;color:inherit}
 .license p{margin:8px 0 0}.license ul{margin:0;padding-left:20px}.license li{margin:4px 0}.license a{color:inherit;text-underline-offset:3px}
 .license .fine{margin-top:20px;padding-top:14px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
 .license form{margin-top:20px}.license form button{width:100%;height:44px;border:0;border-radius:8px;background:var(--ink);color:var(--panel);font:600 14px/1 var(--display);cursor:pointer}
+/* near the top, so an iPad has no reason to push the page up to keep the field clear of its toolbars */
+.name-pose{width:min(360px,calc(100vw - 32px));margin:clamp(8px,12dvh,110px) auto auto;border:0;border-radius:16px;padding:20px;background:var(--panel);color:var(--ink);box-shadow:0 24px 80px #0006}
+.name-pose::backdrop{background:#0009}
+.name-pose label{display:block;font:600 18px/1.2 var(--display)}
+.name-pose input{width:100%;height:44px;margin:12px 0;border:1px solid var(--line);border-radius:8px;padding:0 12px;background:var(--bg);font:400 16px/1 var(--display)}
+.name-pose div{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.name-pose button{height:44px;border:1px solid var(--line);border-radius:8px;background:none;font:600 14px/1 var(--display);cursor:pointer}
+.name-pose button[type=submit]{border-color:var(--ink);background:var(--ink);color:var(--panel)}
 .msg{position:absolute;inset:auto 16px 42px 16px;font:400 12px/1.3 var(--mono);color:var(--muted);pointer-events:none}
 @media (min-width:860px){.app{flex-direction:row}.stage{flex:1 1 0;min-width:0}}
 </style>
@@ -109,9 +117,13 @@ details:not(.print) .row label{font:400 12px/1 var(--mono);color:var(--muted)}
     <div id="groups"></div>
     <p class="foot">Drag to orbit, pinch or scroll to zoom, two fingers or right-drag to pan. Deformation is plain linear skinning, the same as a game engine would show, so tight curls pinch slightly at the knuckles.</p>
   </div>
-  <form class="save-pose" id="save-pose" hidden><button type="submit">Save pose</button></form>
+  <form class="save-pose" id="save-pose" hidden><button type="submit" aria-haspopup="dialog">Save pose</button></form>
   </div>
 </div>
+
+<dialog class="name-pose" id="name-dialog" aria-labelledby="name-label">
+  <form id="name-form"><label for="pose-name" id="name-label">Name this pose</label><input id="pose-name" type="text" maxlength="40" autocomplete="off" enterkeyhint="done"><div><button type="button" id="name-cancel">Cancel</button><button type="submit">Save</button></div></form>
+</dialog>
 
 <dialog class="license" id="license" aria-labelledby="license-title">
   <h2 id="license-title" tabindex="-1" autofocus>Free to play with, not to sell or reproduce</h2>
@@ -514,14 +526,13 @@ function drawSaved(){
   if (state.pose.startsWith('saved:') && !saved.some(p => 'saved:' + p.id === state.pose)) state.pose = 'custom';   // its entry is gone: what is on screen can be saved again
   syncUI();
 }
-function savePose(){
+const nextName = () => { const list = readSaved(); let i = 1; while (list.some(p => p.name === 'Pose ' + i)) i++; return 'Pose ' + i; };
+function askName(){
   if (tween){ tween.dur = 0; tickTween(); }   // finish a move in progress, so what is saved is the pose that was picked
-  const list = readSaved();
-  let i = 1; while (list.some(p => p.name === 'Pose ' + i)) i++;
-  // the browser's own pop-up: a text field on the page makes an iPad push the whole page up to clear its toolbars
-  const asked = Date.now(), typed = prompt('Name this pose', 'Pose ' + i);
-  if (typed === null && Date.now() - asked > 100) return;   // Cancel. A faster null means this browser has no pop-up: save under the suggested name
-  const name = (typed || '').trim().slice(0, 40) || 'Pose ' + i;
+  $('pose-name').value = nextName(); $('name-dialog').showModal(); $('pose-name').focus({ preventScroll:true }); $('pose-name').select();
+}
+function savePose(name){
+  name = name || nextName();
   const { j, spread, swing, wrist, soften, pad } = JSON.parse(JSON.stringify(state)), id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   const before = state.pose; state.pose = 'saved:' + id;
   if (writeSaved([...readSaved(), { id, name, j, spread, swing, wrist, soften, pad }])){ note('Saved ' + name + ' in this browser.'); $('pose').focus({ preventScroll:true }); } else { state.pose = before; syncUI(); }
@@ -536,7 +547,9 @@ function loadPose(p){
   applySkin(); applyPad(); note(''); goPose('saved:' + p.id, to);
 }
 function setupSaved(){
-  $('save-pose').addEventListener('submit', e => { e.preventDefault(); savePose(); });
+  $('save-pose').addEventListener('submit', e => { e.preventDefault(); askName(); });
+  $('name-form').addEventListener('submit', e => { e.preventDefault(); $('name-dialog').close(); savePose($('pose-name').value.trim()); });
+  $('name-cancel').addEventListener('click', () => $('name-dialog').close());
   $('pose').addEventListener('change', e => {
     const v = e.target.value; note('');
     if (POSES[v]){ goPose(v); return; }
