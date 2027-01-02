@@ -83,6 +83,24 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 .scr .ticks{inset:-1px;z-index:1}.scr span{position:absolute;z-index:1;left:100%;top:calc(var(--at)/852*100%);translate:0 -50%;padding-left:28px;font:400 13px/1 var(--mono);color:#d99738;background:linear-gradient(#d99738 0 0) 0 50%/20px 1px no-repeat}.a-s{background:var(--plum);color:#fff}
 .a-s figure img{width:min(88%,860px);border-radius:12px;box-shadow:0 26px 60px #0008}
 
+/* how I work: one column per app in its own colors, one red line per discipline crossing them all. On phones the grid turns on its side */
+.how .lead{margin-top:16px;font-size:19px}
+.weave{--lab:clamp(150px,15vw,190px);--row:60px;display:grid;grid-template-columns:var(--lab) repeat(5,1fr);grid-template-rows:auto repeat(5,var(--row)) 14px;column-gap:clamp(6px,.9vw,12px);margin-top:clamp(32px,4vw,52px)}
+.weave>*{transition:opacity .25s}
+.me{grid-area:1/1;align-self:end;padding:0 10px 14px 0;font-size:15px;line-height:1.35;color:var(--mute)}.me b{display:block;font:600 clamp(28px,3vw,40px)/1 var(--display);letter-spacing:-.025em;color:var(--ink);margin-bottom:6px}
+.spine{grid-column:1;grid-row:2/7;width:4px;margin-bottom:calc(var(--row)/2 - 2px);background:var(--red)}
+.thread{grid-column:1/-1;grid-row:calc(var(--d) + 1);align-self:center;height:4px;background:var(--red);z-index:1}
+.world{grid-column:calc(var(--a) + 1);grid-row:1/-1;border-radius:14px}
+.wn{grid-column:calc(var(--a) + 1);grid-row:1;z-index:2;text-align:left;padding:16px 14px 18px;display:flex;flex-direction:column;border-radius:14px;font-size:15px;line-height:1.3}.wn img{width:48px;border-radius:23%;margin-bottom:14px;box-shadow:0 0 0 1px #ffffff2e}.wn b{font:600 clamp(17px,1.7vw,23px)/1.15 var(--display);letter-spacing:-.015em;margin-bottom:4px}
+.dn{grid-column:1;grid-row:calc(var(--d) + 1);z-index:2;align-self:center;justify-self:start;margin-left:22px;min-height:44px;padding:0 14px;border-radius:12px;background:#fff;box-shadow:inset 0 0 0 1px #b5b5bd;font-weight:600;font-size:16px}
+.seat{grid-column:calc(var(--a) + 1);grid-row:calc(var(--d) + 1);z-index:2;place-self:center;display:flex;gap:8px}.seat i{width:18px;height:18px;border-radius:50%;background:currentColor}
+.w1{--bg:#0a0a0c;--fg:#fff}.w2{--bg:var(--peach);--fg:var(--wine)}.w3{--bg:var(--slate);--fg:#fff}.w4{--bg:var(--soot);--fg:var(--amber)}.w5{--bg:var(--plum);--fg:#fff}.world{background:var(--bg)}.wn,.seat{color:var(--fg)}
+.dn[aria-pressed=true]{background:var(--ink);color:#fff;box-shadow:none}.wn[aria-pressed=true] b{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}
+@media(hover:hover){.wn:hover b{text-decoration:underline;text-underline-offset:5px}.dn[aria-pressed=false]:hover{box-shadow:inset 0 0 0 2px var(--ink)}}
+.weave.by-app .thread,.weave.by-app .seat:not(.hit){opacity:.16}.world.hit{outline:4px solid var(--red);outline-offset:-4px}.weave.by-job .thread:not(.hit),.weave.by-job .seat:not(.hit){opacity:.16}
+.say{margin-top:20px;min-height:3em;max-width:66ch}
+.next{display:grid;grid-template-columns:repeat(5,1fr);gap:0 clamp(14px,1.8vw,26px);margin-top:clamp(28px,3.4vw,44px)}.next a{display:block;height:100%;padding:14px 0;border-top:1px solid var(--line);text-decoration:none;font-size:15px;line-height:1.35;color:var(--mute)}.next b{display:block;font:600 19px/1.2 var(--display);color:var(--ink);margin-bottom:4px}.next a:hover b{text-decoration:underline}
+
 /* tokens */
 .tok{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:clamp(28px,4vw,64px);margin-top:clamp(32px,4vw,56px);align-items:start}
 fieldset{border:0;margin:0 0 26px;padding:0}legend,.lab{font-weight:600;padding:0;margin-bottom:8px;display:block}
@@ -122,7 +140,7 @@ figcaption{margin-top:10px;font-size:15px;line-height:1.4;color:#d6d6db}figcapti
 .pickapp{--ring:4px;margin-inline:calc(1px - var(--ring)*2);gap:0}.pickapp button{-webkit-tap-highlight-color:transparent}.pickapp .ic{display:block;padding:calc(var(--ring) - 1px);border:var(--ring) solid transparent;border-radius:27%;margin-bottom:6px}.pickapp img{border-radius:23%}.pickapp [aria-pressed=true] .ic{border-color:var(--ink)}
 @media(hover:hover){.pickapp button[aria-pressed=false]:hover .ic{border-color:#0a0a0c40}}
 .lanes.on .strip:not(.pickapp)>:not(.hit){opacity:.13}
-.lanes{border-bottom:1px solid var(--line)}.tie{margin-top:clamp(28px,3.4vw,48px);font:600 clamp(24px,2.7vw,38px)/1.18 var(--display);letter-spacing:-.02em;max-width:27em;text-wrap:balance}
+.lanes{border-bottom:1px solid var(--line)}
 
 /* code */
 .eng{display:grid;grid-template-columns:1.5fr 1fr;gap:clamp(28px,5vw,72px);margin-top:44px}.eng svg{width:100%;height:auto;display:block;margin-bottom:18px}.eng h3+p{margin-top:8px;color:var(--mute)}.eng li+li{margin-top:28px;padding-top:28px;border-top:1px solid var(--line)}
@@ -133,10 +151,17 @@ figcaption{margin-top:10px;font-size:15px;line-height:1.4;color:#d6d6db}figcapti
 .chats li a{display:block;padding:18px 0;border-top:1px solid var(--line);text-decoration:none}.chats li:last-child a{border-bottom:1px solid var(--line)}.chats li b{display:block;font:600 21px/1.2 var(--display)}.chats li span{display:block;margin-top:4px;color:var(--mute)}.chats a:hover b{text-decoration:underline}
 
 @media(max-width:1000px){
+.next{grid-template-columns:1fr}.next a{display:grid;grid-template-columns:170px 1fr;align-items:baseline;gap:12px}.next b{margin:0}
 #ink g{translate:0 -62px}.open{grid-template-rows:none;height:auto}.t{height:330px}.hi{grid-column:span 12;padding-block:30px 40px}.t{grid-column:span 4;min-height:320px}.t-train{grid-row:auto;grid-column:span 4;order:1}.t-willow{grid-column:span 8}.t-deck{order:2;grid-column:span 6}.t-mori{order:3;grid-column:span 6}.t-sift{order:4;grid-column:span 12}
 .tok{grid-template-columns:1fr}.app{min-height:0}.app>div{padding-inline:28px}
 .lane{grid-template-columns:1fr;gap:16px}.lane .strip:not(.pickapp){overflow-x:auto;margin-inline:calc(var(--g)*-1);padding:2px var(--g) 6px;scroll-snap-type:x proximity;scroll-padding-left:var(--g);scrollbar-width:none}.lane .strip:not(.pickapp)>*{flex:none;width:calc(var(--w)*230px);scroll-snap-align:start}.lane.web .strip>*{width:calc(var(--w)*170px)!important}.pickapp{max-width:576px}}
 @media(max-width:640px){
+.weave{--seat:39px;grid-template-columns:minmax(0,1fr) repeat(5,var(--seat)) 6px;grid-template-rows:auto auto repeat(5,minmax(78px,auto));gap:6px 0;margin-inline:calc(var(--g)*-1)}
+.me{grid-area:1/1/2/-1;padding:0 var(--g) 12px}.spine{grid-area:2/1/3/7;width:auto;height:4px;margin:0 calc(var(--seat)/2 - 2px) 0 var(--g)}
+.thread{grid-column:calc(var(--d) + 1);grid-row:2/-1;width:4px;height:auto;align-self:stretch;justify-self:center}
+.world{grid-column:1/-1;grid-row:calc(var(--a) + 2);border-radius:0}.wn{grid-column:1;grid-row:calc(var(--a) + 2);padding:12px 8px 12px var(--g);font-size:14px;justify-content:center;border-radius:0}.wn img{display:none}.wn b{font-size:19px}
+.dn{grid-column:calc(var(--d) + 1);grid-row:2;writing-mode:vertical-rl;rotate:180deg;align-self:end;justify-self:center;margin:18px 0 6px;min-height:0;width:33px;height:96px;padding:0;font-size:15px;text-align:center;border-radius:10px}
+.seat{grid-column:calc(var(--d) + 1);grid-row:calc(var(--a) + 2);flex-direction:column;gap:6px}.seat i{width:16px;height:16px}.next a{grid-template-columns:132px 1fr}.next b{font-size:17px}
 .t-deck{--sun:80px;--box:112px}#clock{font-size:20px;flex-direction:column}.a-d figure{min-height:0!important;overflow:hidden;padding:44px 0}.scr{width:min(215px,calc(100vw - 150px));justify-self:center}.scr span{font-size:12px;padding-left:20px;background-size:14px 1px}
 .t-train,.t-deck{grid-column:span 6;height:350px}.t-willow,.t-sift,.t-mori{grid-column:span 12}.pair{gap:8px;padding:16px 12px}
 .app{grid-template-columns:1fr}.app>div{padding:28px var(--g) 44px}.app figure,.app:nth-child(even) figure{order:-1;min-height:380px}.app.a-w figure{min-height:0;aspect-ratio:4/3}.phs{position:relative;inset:auto;width:100%;padding:48px 20px 20px}
@@ -166,6 +191,26 @@ figcaption{margin-top:10px;font-size:15px;line-height:1.4;color:#d6d6db}figcapti
  <article class="app a-s"><div><h3>Music libraries grow faster than anyone can sort them.</h3><p>Siffter turns the backlog into one track and one choice at a time. Rejected files move to a folder. Nothing gets deleted.</p><small>Mac. Working app, not on the store yet.</small></div><figure><img src="img/siffter-window.webp" alt="Siffter showing one track with Reject and Keep on either side"></figure></article>
 </section>
 
+<section class="band how" id="how"><div class="in">
+ <h2>Five apps, one way of working</h2><p class="lead">Mori should feel like a quiet studio. Trainwreck should feel like a DJ booth. Each app has its own direction and its own team of AI agents, and I work across all of them. I learned to do that on design systems at Microsoft and Compass, where one set of patterns has to serve many teams.</p>
+ <div class="weave" id="weave" role="group" aria-label="AI agent roles, by app and by discipline">
+  <p class="me"><b>Me</b>Direction, and the final yes</p><i class="spine"></i>
+  <i class="world w1" data-a="1" style="--a:1"></i><button class="wn w1" data-a="1" style="--a:1" aria-pressed="false"><img src="img/work/icon-trainwreck.webp" width="360" height="360" alt=""><b>Trainwreck</b>Trust your ears</button>
+  <i class="world w2" data-a="2" style="--a:2"></i><button class="wn w2" data-a="2" style="--a:2" aria-pressed="false"><img src="img/work/icon-willow.webp" width="360" height="360" alt=""><b>Willow</b>Start with shapes</button>
+  <i class="world w3" data-a="3" style="--a:3"></i><button class="wn w3" data-a="3" style="--a:3" aria-pressed="false"><img src="img/work/icon-mori.webp" width="360" height="360" alt=""><b>Mori</b>Let the subject fill the screen</button>
+  <i class="world w4" data-a="4" style="--a:4"></i><button class="wn w4" data-a="4" style="--a:4" aria-pressed="false"><img src="img/work/icon-deckcapture.webp" width="360" height="360" alt=""><b>Deck</b>Know it's recording</button>
+  <i class="world w5" data-a="5" style="--a:5"></i><button class="wn w5" data-a="5" style="--a:5" aria-pressed="false"><img src="img/work/icon-siffter.webp" width="360" height="360" alt=""><b>Siffter</b>One choice at a time</button>
+  <i class="thread" data-d="1" style="--d:1"></i><button class="dn" data-d="1" style="--d:1" aria-pressed="false">Manager</button>
+  <i class="thread" data-d="2" style="--d:2"></i><button class="dn" data-d="2" style="--d:2" aria-pressed="false">Design</button>
+  <i class="thread" data-d="3" style="--d:3"></i><button class="dn" data-d="3" style="--d:3" aria-pressed="false">Build</button>
+  <i class="thread" data-d="4" style="--d:4"></i><button class="dn" data-d="4" style="--d:4" aria-pressed="false">Web</button>
+  <i class="thread" data-d="5" style="--d:5"></i><button class="dn" data-d="5" style="--d:5" aria-pressed="false">Marketing</button>
+  <span class="seat w1" data-a="1" data-d="1" style="--a:1;--d:1" aria-hidden="true"><i></i></span><span class="seat w1" data-a="1" data-d="2" style="--a:1;--d:2" aria-hidden="true"><i></i></span><span class="seat w1" data-a="1" data-d="3" style="--a:1;--d:3" aria-hidden="true"><i></i><i></i></span><span class="seat w1" data-a="1" data-d="4" style="--a:1;--d:4" aria-hidden="true"><i></i></span><span class="seat w1" data-a="1" data-d="5" style="--a:1;--d:5" aria-hidden="true"><i></i></span><span class="seat w2" data-a="2" data-d="1" style="--a:2;--d:1" aria-hidden="true"><i></i></span><span class="seat w2" data-a="2" data-d="2" style="--a:2;--d:2" aria-hidden="true"><i></i></span><span class="seat w2" data-a="2" data-d="3" style="--a:2;--d:3" aria-hidden="true"><i></i></span><span class="seat w2" data-a="2" data-d="4" style="--a:2;--d:4" aria-hidden="true"><i></i></span><span class="seat w2" data-a="2" data-d="5" style="--a:2;--d:5" aria-hidden="true"><i></i></span><span class="seat w3" data-a="3" data-d="1" style="--a:3;--d:1" aria-hidden="true"><i></i></span><span class="seat w3" data-a="3" data-d="2" style="--a:3;--d:2" aria-hidden="true"><i></i></span><span class="seat w3" data-a="3" data-d="3" style="--a:3;--d:3" aria-hidden="true"><i></i></span><span class="seat w4" data-a="4" data-d="1" style="--a:4;--d:1" aria-hidden="true"><i></i></span><span class="seat w4" data-a="4" data-d="2" style="--a:4;--d:2" aria-hidden="true"><i></i><i></i></span><span class="seat w4" data-a="4" data-d="3" style="--a:4;--d:3" aria-hidden="true"><i></i></span><span class="seat w5" data-a="5" data-d="1" style="--a:5;--d:1" aria-hidden="true"><i></i></span><span class="seat w5" data-a="5" data-d="2" style="--a:5;--d:2" aria-hidden="true"><i></i></span><span class="seat w5" data-a="5" data-d="3" style="--a:5;--d:3" aria-hidden="true"><i></i></span><span class="seat w5" data-a="5" data-d="4" style="--a:5;--d:4" aria-hidden="true"><i></i></span><span class="seat w5" data-a="5" data-d="5" style="--a:5;--d:5" aria-hidden="true"><i></i></span>
+ </div>
+ <p class="say" id="say" role="status"></p>
+ <ul class="next"><li><a href="#system"><b>Shared parts</b>Change one value and the product follows</a></li><li><a href="#round"><b>Quick decisions</b>From three directions to a test build in 33 minutes</a></li><li><a href="#hard"><b>Hard problems</b>Some design problems are engineering problems</a></li><li><a href="#playbook"><b>One playbook</b>I gave my AI team a design system too</a></li><li><a href="#work"><b>The whole job</b>The app is one part of the job</a></li></ul>
+</div></section>
+
 <section class="band" id="system"><div class="in">
  <h2>Change one value and the product follows</h2>
  <div class="tok">
@@ -179,34 +224,33 @@ figcaption{margin-top:10px;font-size:15px;line-height:1.4;color:#d6d6db}figcapti
  <div class="facts"><div><h3>Named by job</h3><p>Trainwreck has more than 30 color roles, each with a dark and a light value.</p></div><div><h3>Checked by tests</h3><p>If the code and the token file disagree, a test fails. A script counts any value typed in by hand.</p></div><div><h3>Carried across apps</h3><p>15 of Deck's 19 colors match Trainwreck's exactly. They're copied by hand today, so a shared package is the next step.</p></div></div>
 </div></section>
 
-<section class="band path"><div class="in">
+<section class="band path" id="round"><div class="in">
  <h2>From three directions to a test build in 33 minutes</h2><p class="lead">One round on Mori, December 22, 2026.</p>
  <div class="three"><figure><img src="img/mori-direction-orbit.webp" alt="Orbit: controls curve around the skull"><figcaption><b>Orbit.</b> <span>I kept the light you drag.</span></figcaption></figure><figure><img src="img/mori-direction-dock.webp" alt="Dock: one bar at the bottom"><figcaption><b>Dock.</b> <span>I kept the single bar.</span></figcaption></figure><figure><img src="img/mori-direction-ruler.webp" alt="Ruler: a dial along the bottom"><figcaption><b>Ruler.</b> <span>Cut.</span></figcaption></figure></div>
  <svg class="join" viewBox="0 0 1200 84" preserveAspectRatio="none" aria-hidden="true"><path d="M200 6C200 52 400 40 400 84M600 6C600 52 400 40 400 84" fill="none" stroke="#fff" stroke-width="3" vector-effect="non-scaling-stroke"/></svg>
  <div class="pick"><figure><img src="img/mori-approved-ipad.webp" alt="The approved mix with the dock and a draggable light"></figure><ol><li><b>12:13</b><span>Three directions, drawn before any of it is built.</span></li><li><b>12:28</b><span>I approve a mix of two.</span></li><li><b>12:46</b><span>The first build goes up for testing.</span></li><li><b>Later</b><span>I cut the third skull. Its coloring was invented, and artists need the real thing.</span></li></ol></div>
 </div></section>
 
-<section class="band"><div class="in">
+<section class="band" id="hard"><div class="in">
  <h2>Some design problems are engineering problems</h2>
  <div class="eng"><figure><svg viewBox="0 0 720 300" role="img" aria-label="Playback speed rises about 4 percent for about a second, then returns to normal"><path d="M60 230H700" stroke="#d9d9de" stroke-width="2"/><path d="M60 230H190L206 80H520L536 230H700V232H60Z" fill="#ff4d3d"/><path d="M60 230H190L206 80H520L536 230H700" fill="none" stroke="#0a0a0c" stroke-width="5" stroke-linejoin="round"/><g font-family="Funnel Sans,system-ui,sans-serif" font-size="19" fill="#0a0a0c"><text x="363" y="62" text-anchor="middle" font-weight="600">Up to 4% faster</text><text x="363" y="166" text-anchor="middle" fill="#0a0a0c">about 1 second</text><text x="60" y="262">Press play</text><text x="700" y="262" text-anchor="end">Normal speed, on the beat</text></g></svg><h3>Catching a beat that starts late</h3><p>A phone speaker adds a short delay, 37 milliseconds when we measured it. My fix was to play very slightly fast, then settle back. On the phone I could hear it happen, so it became a setting people can tune.</p></figure>
  <ul><li><h3>Every shape, one draw call</h3><p>Willow's canvas is a custom Metal renderer. Panning and zooming never touch the shapes themselves, so it stays quick.</p></li><li><h3>Reachable without the gesture</h3><p>Siffter's swipe also works by button and arrow key. The choice never depends on color alone.</p></li><li><h3>Who wrote the code</h3><p>AI agents did, on these apps. I set the direction, make the technical trade-offs with them and test on the device. Nothing ships until I say so.</p></li></ul></div>
 </div></section>
 
-<section class="band team"><div class="in">
- <h2>I gave my AI team a design system too</h2><p class="lead">AI agents write quickly and drift quickly. Product teams have the same problem, and design systems are how I solve it there. So I built a factory that sets up every app the same way.</p>
+<section class="band team" id="playbook"><div class="in">
+ <h2>I gave my AI team a design system too</h2><p class="lead">AI agents write quickly and drift quickly. So their rules live in one playbook, built like a design system.</p>
  <ul class="map" id="map"></ul>
- <div class="nums"><div><b>28 days</b><p>Trainwreck, first commit to App Store. The factory's rules came from here.</p></div><div><b>74 minutes</b><p>Mori, factory setup to first test build. A smaller finish line, but a much faster start.</p></div></div>
+ <div class="nums"><div><b>28 days</b><p>Trainwreck, first commit to App Store. The playbook's rules came from here.</p></div><div><b>74 minutes</b><p>Mori, playbook setup to first test build. A smaller finish line, but a much faster start.</p></div></div>
 </div></section>
 
 <section class="band work" id="work"><div class="in">
- <h2>The app is one part of the job</h2><p class="lead">People still have to find it, trust it and want it. I direct that work across every app at once. AI agents make it, shared patterns keep it consistent, and I approve what ships.</p>
+ <h2>The app is one part of the job</h2><p class="lead">People still have to find it, trust it and want it. I direct the store pages, websites and posts too.</p>
  <div class="lanes" id="lanes">
   <div class="lane ids"><div><h3>Identity</h3><p id="stat" role="status">Pick an app to follow it down.</p></div><div class="strip pickapp"><div style="--w:1"><button data-pick="trainwreck" aria-pressed="false"><span class="ic"><img src="img/work/icon-trainwreck.webp" width="360" height="360" alt=""></span>Trainwreck</button></div><div style="--w:1"><button data-pick="willow" aria-pressed="false"><span class="ic"><img src="img/work/icon-willow.webp" width="360" height="360" alt=""></span>Willow</button></div><div style="--w:1"><button data-pick="mori" aria-pressed="false"><span class="ic"><img src="img/work/icon-mori.webp" width="360" height="360" alt=""></span>Mori</button></div><div style="--w:1"><button data-pick="deckcapture" aria-pressed="false"><span class="ic"><img src="img/work/icon-deckcapture.webp" width="360" height="360" alt=""></span>Deck</button></div><div style="--w:1"><button data-pick="siffter" aria-pressed="false"><span class="ic"><img src="img/work/icon-siffter.webp" width="360" height="360" alt=""></span>Siffter</button></div></div></div>
   <div class="lane store"><div><h3>App Store</h3><p>Screenshots, search words and release notes.</p></div><div class="strip "><img data-app="trainwreck" style="--w:0.461" src="img/work/store-trainwreck-2-decks.webp" width="332" height="720" loading="lazy" alt="Trainwreck store screenshot: Two turntables in your pocket"><img data-app="trainwreck" style="--w:0.461" src="img/work/store-trainwreck-3-cue.webp" width="332" height="720" loading="lazy" alt="Trainwreck store screenshot: Put the cue right on the beat"><img data-app="trainwreck" style="--w:0.461" src="img/work/store-trainwreck-4-levels.webp" width="332" height="720" loading="lazy" alt="Trainwreck store screenshot: Levels and EQ like the booth"><img data-app="willow" style="--w:1.334" src="img/work/store-willow-05.webp" width="854" height="640" loading="lazy" alt="Willow store screenshot: Think in color"><img data-app="willow" style="--w:1.334" src="img/work/store-willow-06.webp" width="854" height="640" loading="lazy" alt="Willow store screenshot: Move around as you work"></div></div>
   <div class="lane web"><div><h3>Web</h3><p>Each site in its own voice.</p></div><div class="strip "><img data-app="trainwreck" style="--w:1.673" src="img/work/web-trainwreck.webp" width="900" height="538" loading="lazy" alt="Trainwreck website: No sync. No BPMs. Just your ears."><img data-app="willow" style="--w:1.599" src="img/work/web-willow.webp" width="900" height="563" loading="lazy" alt="Willow website: Paint in shapes"><img data-app="mori" style="--w:1.599" src="img/work/web-mori.webp" width="900" height="563" loading="lazy" alt="Mori website with a skull you can turn"><img data-app="siffter" style="--w:1.599" src="img/work/web-siffter.webp" width="900" height="563" loading="lazy" alt="Siffter website: Keep what hits. Bin the rest."></div></div>
   <div class="lane soc"><div><h3>Social</h3><p>Posts built from the same parts as the app.</p></div><div class="strip "><img data-app="trainwreck" style="--w:0.800" src="img/work/social-trainwreck-1.webp" width="544" height="680" loading="lazy" alt="Trainwreck post: No sync. No BPMs. Learn to beatmatch for real."><img data-app="trainwreck" style="--w:0.800" src="img/work/social-trainwreck-2.webp" width="544" height="680" loading="lazy" alt="Trainwreck post: Two turntables in your pocket"><img data-app="trainwreck" style="--w:0.800" src="img/work/social-trainwreck-7.webp" width="544" height="680" loading="lazy" alt="Trainwreck post: Free on the App Store"><img data-app="siffter" style="--w:0.750" src="img/work/social-siffter-1.webp" width="510" height="680" loading="lazy" alt="Siffter post: 12,483 tracks. You play maybe 200."><img data-app="siffter" style="--w:0.750" src="img/work/social-siffter-4.webp" width="510" height="680" loading="lazy" alt="Siffter post: Keep what hits. Bin the rest."></div></div>
  </div>
- <p class="tie">I learned to work this way on design systems at Microsoft and Compass, where one set of patterns has to serve many teams.</p>
 </div></section>
 
 <section class="band who"><div class="in"><h2>Where the approach comes from</h2>
@@ -284,9 +328,15 @@ const paintTok=()=>{const s=sets[set],a=s[day?3:1],b=s[day?4:2],r=$('#rad').valu
 const group=(q,f)=>{const bs=[...document.querySelectorAll(q+' button')];bs.forEach((b,i)=>b.onclick=()=>{bs.forEach(x=>x.setAttribute('aria-pressed',x===b));f(i);paintTok()})};
 group('#cols',i=>set=i);group('#mode',i=>day=!!i);$('#rad').oninput=paintTok;paintTok();
 
-// The factory, read as a design system
+// How I work: pick an app or a discipline and follow it
+{const weave=$('#weave'),say=$('#say'),all=[...weave.querySelectorAll('button')],intro='26 AI agent roles on January 2, 2027: 23 on the app teams, and 3 that belong to no single app. One manages the managers, one keeps the playbook and one runs this website. Pick an app or a discipline to follow it.',
+apps=['Trainwreck has 6 roles. You match the beats by ear, and the app never does it for you.','Willow has 5 roles. You loop an area and it becomes solid color.','Mori has 3 roles. The controls sit in one small dock, so the subject gets the screen.','Deck has 4 roles. One look tells you it\'s recording.','Siffter has 5 roles. You get one track and one choice at a time.'],
+jobs=['5 managers. Each one runs its own app\'s team and checks the work before I see it.','6 design roles. The rules are shared, and the look belongs to each app.','6 build roles. What goes wrong in one app becomes a rule the others can use.','3 web roles. Each site speaks in its own app\'s voice.','3 marketing roles. Posts and store pages are built from the same parts as the app.'];
+say.textContent=intro;all.forEach(b=>b.onclick=()=>{const on=b.getAttribute('aria-pressed')!=='true',k=b.dataset.a?'a':'d',v=b.dataset[k];all.forEach(x=>x.setAttribute('aria-pressed',on&&x===b));weave.classList.toggle('by-app',on&&k==='a');weave.classList.toggle('by-job',on&&k==='d');weave.querySelectorAll('[data-a],[data-d]').forEach(x=>x.classList.toggle('hit',on&&x.dataset[k]===v));say.textContent=on?(k==='a'?apps:jobs)[v-1]:intro})}
+
+// The playbook, read as a design system
 const ic={t:'<circle cx="11" cy="17" r="9"/><circle cx="24" cy="17" r="9" opacity=".55"/>',c:'<path d="M3 3h12v12H3zM19 3h12v12H19zM3 19h12v12H3zM19 19h12v12H19z"/>',d:'<path d="M6 2h16l7 7v23H6z"/>',l:'<path d="M17 2l13 5v9c0 8-6 13-13 16C10 29 4 24 4 16V7z"/>'};
-$('#map').innerHTML=[['t','Tokens','One file of facts','Name, price, approved words and words to avoid. Nobody retypes them.'],['c','Components','Five fixed roles','Manager, builder, app designer, web designer and marketing. Same jobs in every app.'],['d','Documentation','A decision log','What was decided, when, and the exact words I approved it with.'],['l','Linting','Checks that block','A screen change without a screenshot gets stopped. So does an upload with the wrong settings.']].map(([i,a,b,c])=>`<li><div class="l"><svg viewBox="0 0 34 34" fill="#ff4d3d" aria-hidden="true">${ic[i]}</svg>${a}</div><div class="w"></div><div class="d"><b>${b}</b>${c}</div></li>`).join('');
+$('#map').innerHTML=[['t','Tokens','One file of facts','Name, price, approved words and words to avoid. Nobody retypes them.'],['c','Components','A shared set of roles','Manager, design, build, web and marketing. Each app takes the ones it needs.'],['d','Documentation','A decision log','What was decided, when, and the exact words I approved it with.'],['l','Linting','Checks that block','A screen change without a screenshot gets stopped. So does an upload with the wrong settings.']].map(([i,a,b,c])=>`<li><div class="l"><svg viewBox="0 0 34 34" fill="#ff4d3d" aria-hidden="true">${ic[i]}</svg>${a}</div><div class="w"></div><div class="d"><b>${b}</b>${c}</div></li>`).join('');
 
 // Across the apps: pick one and follow it down the rows
 const said={trainwreck:'Trainwreck is on the App Store.',willow:'Willow is on the App Store.',mori:'Mori is in private testing.',deckcapture:'Deck is in private testing.',siffter:'Siffter isn\'t on the store yet.'};
