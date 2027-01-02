@@ -307,7 +307,7 @@ const cv=$('#wave'),cx=cv.getContext('2d'),rec=$('#rec');let on=false,t0=0,base=
 const level=i=>{const k=Math.floor(i/12),n=i-k*12;return .14+(.38+.34*Math.abs(Math.sin(k*2.3)))*Math.exp(-n*.42)+.14*Math.abs(Math.sin(i*2.7)*Math.sin(i*.6))};
 const two=n=>String(Math.floor(n)).padStart(2,'0');
 const wave=()=>{const w=cv.clientWidth,h=cv.clientHeight,d=devicePixelRatio||1;if(!w)return;cv.width=w*d;cv.height=h*d;cx.scale(d,d);const sec=base+(on?(performance.now()-t0)/1000:0),o=still?0:sec*24,g=cx.createLinearGradient(0,0,w,0);g.addColorStop(0,'#7a5420');g.addColorStop(1,'#ffb547');cx.fillStyle=g;cx.globalAlpha=on?1:.42;const ck=$('#clock'),top=Math.min(h*.62,h-2*(ck.offsetTop+ck.offsetHeight+6));for(let x=0;x<w+4;x+=4){const i=x/4+Math.floor(o),b=level(i)*top;cx.fillRect(x-(o%1)*4,h/2-b/2,1.5,b)}$('#clock span').textContent=two(sec/3600)+':'+two(sec/60%60)+':'+two(sec%60);if(on)raf=requestAnimationFrame(wave)};
-rec.onclick=()=>{if(on)base+=(performance.now()-t0)/1000;on=!on;t0=performance.now();rec.setAttribute('aria-pressed',on);rec.setAttribute('aria-label',on?'Pause':'Record');$('#clock small').textContent=on?'Recording':base?'Paused':'Ready';cancelAnimationFrame(raf);wave()};
+rec.onclick=()=>{if(on)base+=(performance.now()-t0)/1000;on=!on;t0=performance.now();rec.setAttribute('aria-pressed',on);$('#clock small').textContent=on?'Recording':base?'Paused':'Ready';cancelAnimationFrame(raf);wave()};
 const waveRO=new ResizeObserver(()=>{if(!on)wave()});waveRO.observe(cv);
 
 // Siffter: one card at a time
