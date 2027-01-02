@@ -305,6 +305,8 @@ function init(){
   orbit = new ArcballControls(camera, renderer.domElement);   // three.js's own: one finger rotates; two pan, pinch to zoom and twist to roll
   orbit.minFov = orbit.maxFov = camera.fov;   // its three-finger and Shift-scroll lens change would only distort the glove
   orbit.enableAnimations = !matchMedia('(prefers-reduced-motion:reduce)').matches;
+  // the controls listen on the whole window and count every finger, so keep fingers that started elsewhere (a slider, a resting hand) from reaching them
+  for (const t of ['pointermove', 'pointerup']) document.addEventListener(t, e => { if (e.pointerType === 'touch' && e.target !== renderer.domElement) e.stopPropagation(); });
   orbit.addEventListener('change', () => needsRender = true);
 
   const bin = Uint8Array.from(atob(window.HAND_GLB), c => c.charCodeAt(0));
@@ -342,10 +344,10 @@ function resize(){
 }
 function resetView(){
   if (!home) return;
-  const { near, far } = camera; orbit.reset(); camera.near = near; camera.far = far;   // stops a spin still coasting, and keeps the clipping range it would put back
   const vf = rad(camera.fov) / 2, hf = Math.atan(Math.tan(vf) * camera.aspect);
   const dist = home.radius / Math.sin(Math.min(vf, hf)) * 0.82;   // fit the bounding sphere in the narrower direction
-  camera.position.copy(home.target).addScaledVector(home.dir, dist); orbit.target.copy(home.target); camera.up.set(0, 1, 0); orbit.setCamera(camera); orbit.update(); needsRender = true;
+  camera.position.copy(home.target).addScaledVector(home.dir, dist); orbit.target.copy(home.target); camera.up.set(0, 1, 0); orbit.setCamera(camera); orbit.update(); orbit.reset();   // reset last: it puts the pivot on the glove and stops a spin still coasting
+  needsRender = true;
 }
 function applyToggles(){ if (helper) helper.visible = state.bones; if (mesh) mesh.material.wireframe = state.wire; needsRender = true; }
 
