@@ -84,7 +84,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 .a-s figure img{width:min(88%,860px);border-radius:12px;box-shadow:0 26px 60px #0008}
 
 /* how I work: one column per app in its own colors, one red line per discipline crossing them all. On phones the grid turns on its side */
-.how .lead{margin-top:16px;font-size:19px}
+.how .lead{margin-top:16px;font-size:19px}.top{display:grid;grid-template-columns:1fr auto;gap:20px clamp(28px,5vw,80px);align-items:end}.size{max-width:none;font-size:16px;line-height:1.35;color:var(--mute)}.size b{display:block;font:600 clamp(72px,9.4vw,132px)/.85 var(--display);letter-spacing:-.05em;color:var(--ink);margin-bottom:12px}.size span{display:block;font-weight:600;color:var(--ink);font-size:19px}
 .weave{--lab:clamp(150px,15vw,190px);--row:60px;display:grid;grid-template-columns:var(--lab) repeat(5,1fr);grid-template-rows:auto repeat(5,var(--row)) 14px;column-gap:clamp(6px,.9vw,12px);margin-top:clamp(32px,4vw,52px)}
 .weave>*{transition:opacity .25s}
 .me{grid-area:1/1;align-self:end;padding:0 10px 14px 0;font-size:15px;line-height:1.35;color:var(--mute)}.me b{display:block;font:600 clamp(28px,3vw,40px)/1 var(--display);letter-spacing:-.025em;color:var(--ink);margin-bottom:6px}
@@ -156,6 +156,7 @@ figcaption{margin-top:10px;font-size:15px;line-height:1.4;color:#d6d6db}figcapti
 .tok{grid-template-columns:1fr}.app{min-height:0}.app>div{padding-inline:28px}
 .lane{grid-template-columns:1fr;gap:16px}.lane .strip:not(.pickapp){overflow-x:auto;margin-inline:calc(var(--g)*-1);padding:2px var(--g) 6px;scroll-snap-type:x proximity;scroll-padding-left:var(--g);scrollbar-width:none}.lane .strip:not(.pickapp)>*{flex:none;width:calc(var(--w)*230px);scroll-snap-align:start}.lane.web .strip>*{width:calc(var(--w)*170px)!important}.pickapp{max-width:576px}}
 @media(max-width:800px){
+.top{grid-template-columns:1fr}.size{display:grid;grid-template-columns:auto 1fr;column-gap:16px;align-items:center}.size b{grid-row:1/3;margin:0}.size span{align-self:end}
 .weave{--seat:clamp(38px,20vw - 31px,84px);grid-template-columns:minmax(0,1fr) repeat(5,var(--seat)) 6px;grid-template-rows:auto auto repeat(5,minmax(78px,auto));gap:6px 0;margin-inline:calc(var(--g)*-1)}
 .me{grid-area:1/1/2/-1;padding:0 var(--g) 12px}.spine{grid-area:2/1/3/7;width:auto;height:4px;margin:0 calc(var(--seat)/2 - 2px) 0 var(--g)}
 .thread{grid-column:calc(var(--d) + 1);grid-row:2/-1;width:4px;height:auto;align-self:stretch;justify-self:center}
@@ -195,7 +196,7 @@ figcaption{margin-top:10px;font-size:15px;line-height:1.4;color:#d6d6db}figcapti
 </section>
 
 <section class="band how" id="how"><div class="in">
- <h2>Five apps, one way of working</h2><p class="lead">Mori should feel like a quiet studio. Trainwreck should feel like a DJ booth. Each app has its own direction and its own team of AI agents, and I work across all of them. It's how I learned to work on design systems at Microsoft and Compass, where one set of patterns has to serve many teams.</p>
+ <div class="top"><div><h2>Five apps, one way of working</h2><p class="lead">Mori should feel like a quiet studio. Trainwreck should feel like a DJ booth. Each app has its own direction and its own team of AI agents, and I work across all of them. It's how I learned to work on design systems at Microsoft and Compass, where one set of patterns has to serve many teams.</p></div><p class="size"><b>26</b><span>AI agent roles</span>January 2, 2027</p></div>
  <div class="weave" id="weave" role="group" aria-label="AI agent roles, by app and by discipline">
   <p class="me"><b>Me</b>Direction, and the final yes</p><i class="spine"></i>
   <i class="world w1" data-a="1" style="--a:1"></i><button class="wn w1" data-a="1" style="--a:1" aria-pressed="false"><img src="img/work/icon-trainwreck.webp" width="360" height="360" alt=""><b>Trainwreck</b>Trust your ears</button>
@@ -332,7 +333,7 @@ const group=(q,f)=>{const bs=[...document.querySelectorAll(q+' button')];bs.forE
 group('#cols',i=>set=i);group('#mode',i=>day=!!i);$('#rad').oninput=paintTok;paintTok();
 
 // How I work: pick an app or a discipline and follow it
-{const weave=$('#weave'),say=$('#say'),all=[...weave.querySelectorAll('button')],intro='26 AI agent roles on January 2, 2027: 23 on the app teams, and 3 that belong to no single app. One works with every manager, one keeps the playbook and one runs this website. Pick an app or a discipline to follow it.',
+{const weave=$('#weave'),say=$('#say'),all=[...weave.querySelectorAll('button')],intro='23 of the 26 roles are on the app teams. The other 3 belong to no single app: one works with every manager, one keeps the playbook and one runs this website. Pick an app or a discipline to follow it.',
 apps=['Trainwreck has 6 roles: 1 manager, 1 design, 2 build, 1 web and 1 marketing. You match the beats by ear, and the app never does it for you.','Willow has 5 roles, one in each discipline. You loop an area and it becomes solid color.','Mori has 3 roles: manager, design and build. The controls sit in one small dock, so the subject gets the screen.','Deck has 4 roles: 1 manager, 2 design and 1 build. One look tells you it\'s recording.','Siffter has 5 roles, one in each discipline. You get one track and one choice at a time.'],
 jobs=['5 managers, one for each app. They bring me decisions, and I give the final yes.','6 design roles: 2 on Deck, 1 on each other app. The rules are shared, and the look belongs to each app.','6 build roles: 2 on Trainwreck, 1 on each other app. What goes wrong in one app becomes a rule the others can use.','3 web roles, on Trainwreck, Willow and Siffter. Each site gets its own voice.','3 marketing roles, on Trainwreck, Willow and Siffter. They make the store pages and posts.'];
 [intro,...apps,...jobs].forEach(t=>{const g=document.createElement('span');g.setAttribute('aria-hidden','true');g.textContent=t;say.parentNode.append(g)});/* unseen copies hold the tallest caption's height, so the links below don't jump */
